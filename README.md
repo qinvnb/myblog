@@ -1,5 +1,7 @@
 # QINVNB 个人站点
 
+中文 | [English](readme-en.md)
+
 [访问站点](https://qinvnb.github.io/) · [部署工作流](.github/workflows/deploy.yml)
 
 站点使用 Hugo 和 [Hugo Narrow](https://github.com/tom2almighty/hugo-narrow)。文章放在 `content/`，站点配置在 `hugo.yaml`，自定义样式在 `assets/css/custom/`。
