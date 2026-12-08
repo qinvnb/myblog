@@ -1,7 +1,7 @@
 ---
 title: "Cursor Usage"
-tagline: "AI コーディング利用枠とモデル別コストを可視化する Windows 11 デスクトップ & 拡張機能"
-description: "単一プロセスの Windows 11 デスクトップアプリ（トレイ・フローティング・タスクバーウィジェット）とエディタ拡張機能で、プラン枠・従量課金・日次推移をローカルで把握できます。"
+tagline: "Cursor 利用枠とモデル別コストを確認できるローカルダッシュボード"
+description: "Windows 11 デスクトップアプリ（トレイ・フローティング・タスクバー）とエディタ拡張機能から、プラン枠、従量課金、日別推移とモデルコストをローカルで確認できます。"
 urlSlug: "cursor-usage"
 locale: "ja"
 order: 1
@@ -15,30 +15,33 @@ installLinks:
   - label: "Windows 版をダウンロード"
     url: "https://github.com/qinvnb/cursor-usage/releases/latest"
     primary: true
-  - label: "Open VSX で入手"
+  - label: "Open VSX"
     url: "https://open-vsx.org/extension/qinvnb/cursor-usage"
     primary: false
 installCommand: "ext install qinvnb.cursor-usage"
 icon: "../../../assets/images/projects/cursor-usage-icon.png"
-cover: "../../../assets/images/projects/cursor-usage-dashboard.jpg"
+cover: "../../../assets/images/projects/cursor-usage-dashboard.png"
 screenshots:
-  - image: "../../../assets/images/projects/cursor-usage-dashboard.jpg"
-    alt: "Cursor Usage ダッシュボードの全体画面"
-    caption: "概要ダッシュボード：2 つの利用枠プール、サイクル末予測、モデル別コスト推移"
-    theme: "dark"
+  - image: "../../../assets/images/projects/cursor-usage-dashboard.png"
+    alt: "Cursor Usage ダッシュボード画面"
+    caption: "概要タブ：プラン利用枠、サイクル末予測、日別推移"
+    theme: "light"
 highlights:
-  - "6 つの分析ビュー：概要・従量課金・プラン内利用・日別・モデル別・過去サイクル"
-  - "Cursor モデル（Auto/Composer）と API モデルの独立した利用枠プールと末日予測"
-  - "単一プロセス設計：動的トレイアイコン、フローティング、Windows 11 タスクバー連携"
-  - "完全ローカル保存：差分キャッシュ、DPAPI 認証保護、CSV / JSON エクスポート対応"
+  - "6 つの分析画面（概要・従量課金・プラン内・日別・モデル・過去サイクル）"
+  - "Cursor モデル（Auto/Composer）と API モデルの利用枠を個別に表示"
+  - "単一プロセスの Windows 11 アプリ（トレイ、フローティング、タスクバー連携）"
+  - "差分キャッシュ、DPAPI 認証保存、CSV / JSON エクスポート対応"
 ---
 
-## 概要
+## 使い方
 
-**Cursor Usage** は、AI コーディングツールの月次利用枠、従量課金コスト、トークン効率をローカル環境だけで可視化するツールです。Windows 11 デスクトップアプリとエディタ拡張機能は、共通の TypeScript コアと Preact UI で動作します。
+PC 上の Cursor にサインインした状態で、デスクトップ版または拡張機能を使用します。
 
-## アーキテクチャ
+- **Windows 11 デスクトップ版**：[GitHub Releases](https://github.com/qinvnb/cursor-usage/releases/latest) から zip を取得して展開し、`CursorUsage.exe` を起動します。トレイからダッシュボード表示やタスクバーウィジェットを有効にできます。
+- **エディタ拡張機能**：拡張機能パネルまたは [Open VSX](https://open-vsx.org/extension/qinvnb/cursor-usage) から `qinvnb.cursor-usage` を導入します（Cursor 3.x では Classic モードを使用）。
 
-- **データコア (`packages/core`)**：認証解析、リトライ付き差分取得、集計、80%/95% 警告および枯渇予測を担う純粋な TypeScript エンジン。
-- **ダッシュボード UI (`packages/ui`)**：Preact 製インターフェース。ライト/ダーク切替、日本語・英語・中国語対応 UI、ヒートマップ、モデル別キャッシュヒット率表示、キーボード操作（`1`–`6`, `R`, `L`, `,`, `Esc`）を搭載。
-- **Windows 11 デスクトップ**：`pywebview` とネイティブ Win32 メッセージループを単一プロセスで統合し、タスクバーやトレイに常駐します。
+## 構成
+
+- `packages/core`（TypeScript）：認証読み取り、差分イベントキャッシュ、集計、通知判定を `Host` インターフェース越しに処理。
+- `packages/ui`（Preact）：ライト/ダークテーマやショートカットキー（`1`–`6`, `R`, `L`, `,`, `Esc`）を備えた共有 UI。
+- `cursor_usage_app`（Python）：`pywebview` と Win32 スレッドを単一プロセスで実行し、全データをローカルのみに保存します。

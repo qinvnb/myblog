@@ -1,7 +1,7 @@
 ---
 title: "DSH Framewake"
-tagline: "DeepSeek Harness 向けの起動動画カスタマイズ・ライブラリ管理・Windows ウィンドウサイズ設定"
-description: "依存関係ゼロの DSH プラグイン。ローカルの MP4 / WebM 動画をドラッグ＆ドロップで取り込み、起動時のイントロ動画と Windows ウィンドウ寸法を自由に設定できます。"
+tagline: "DeepSeek Harness の起動動画・再生時間・Windows ウィンドウサイズ設定"
+description: "ランタイム依存なしの DSH プラグイン。ローカルの MP4 / WebM 動画をライブラリに取り込み、再生時間や画面比率、Windows 起動時のウィンドウ寸法を設定できます。"
 urlSlug: "dsh-framewake"
 locale: "ja"
 order: 2
@@ -12,36 +12,36 @@ stack: ["JavaScript", "DeepSeek Harness", "HTML5 Video", "C# / Win32"]
 repoUrl: "https://github.com/qinvnb/dsh-framewake"
 releaseUrl: "https://github.com/qinvnb/dsh-framewake/releases/latest"
 installLinks:
-  - label: "リリース版をダウンロード (.tgz)"
+  - label: "リリース版 (.tgz)"
     url: "https://github.com/qinvnb/dsh-framewake/releases/latest"
     primary: true
 installCommand: "dsh plugin --profile web add github:qinvnb/dsh-framewake"
 icon: "../../../assets/images/projects/dsh-framewake-icon.png"
-cover: "../../../assets/images/projects/dsh-framewake-settings-dark.jpg"
+cover: "../../../assets/images/projects/dsh-framewake-library-preview.jpg"
 screenshots:
-  - image: "../../../assets/images/projects/dsh-framewake-settings-dark.jpg"
-    alt: "DSH Framewake ダークモード設定画面"
-    caption: "ダークモードでの起動設定画面と再生オプション"
-    theme: "dark"
-  - image: "../../../assets/images/projects/dsh-framewake-settings-light.jpg"
-    alt: "DSH Framewake ライトモード設定画面"
-    caption: "DSH ネイティブコンポーネントに調和したライトモード UI"
-    theme: "light"
   - image: "../../../assets/images/projects/dsh-framewake-library-preview.jpg"
     alt: "DSH Framewake 動画ライブラリプレビュー"
-    caption: "ローカル動画ライブラリ：カード内再生と選択を変えない全画面プレビュー"
+    caption: "ローカル動画ライブラリと選択中動画のプレビュー"
     theme: "dark"
   - image: "../../../assets/images/projects/dsh-framewake-window-size.jpg"
     alt: "Windows 起動ウィンドウサイズ設定"
-    caption: "Windows 向けウィンドウ寸法プリセットとモニター作業領域クランプ"
+    caption: "Windows ウィンドウ寸法プリセットとカスタム入力"
+    theme: "dark"
+  - image: "../../../assets/images/projects/dsh-framewake-settings-dark.jpg"
+    alt: "DSH Framewake ダークモード設定画面"
+    caption: "ダークモード設定画面"
+    theme: "dark"
+  - image: "../../../assets/images/projects/dsh-framewake-settings-light.jpg"
+    alt: "DSH Framewake ライトモード設定画面"
+    caption: "ライトモード設定画面"
     theme: "light"
 highlights:
-  - "Host ブート注入：クライアントモジュール読込前から早期再生（1 起動 1 回のみ）"
-  - "ドラッグ＆ドロップ対応ライブラリ：再生可能かを事前検証してローカル保存"
-  - "柔軟な再生設定：フル再生または 1–300 秒ループ、Esc で即座にスキップ"
-  - "Windows ウィンドウサイズ補助：所属 DSH Desktop プロセスのみを対象に安全にリサイズ"
+  - "DSH Host ブート注入によりクライアント読込前から再生（1 起動 1 回のみ）"
+  - "MP4 / WebM（最大 256 MB・5 分）をドラッグ＆ドロップで検証・ローカル保存"
+  - "フル再生または 1–300 秒ループ、Esc キーでいつでもスキップ"
+  - "所属 DSH Desktop プロセスのみを対象とする Windows ウィンドウサイズ調整"
 ---
 
-## 特徴
+## 機能概要
 
-**DSH Framewake** は DeepSeek Harness に起動時のオープニング動画とウィンドウサイズ制御を追加するプラグインです。外部通信やランタイム依存を一切持たず、ローカル環境だけで完結します。
+動画コピーと `settings.json` は `$DSH_HOME/storages/dsh-framewake/` に保存され、元ファイルは変更されません。再生エラーや読み込みタイムアウト時は即座に通常画面へ移行します。

@@ -6,7 +6,7 @@ categories: ["ツール"]
 tags: ["LaTeX"]
 urlSlug: "latex-symbol"
 locale: "ja"
-cover: "../../../assets/images/posts/latex-symbol.webp"
+cover: "../../../assets/images/posts/latex-symbol-cover.png"
 draft: false
 math: true
 mermaid: true

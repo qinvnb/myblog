@@ -1,14 +1,14 @@
 ---
 title: "DSH Theme Integration"
-tagline: "Brand presets, differentiated CJK+Latin typography, ambient backgrounds & command-style model picker for DSH"
-description: "Comprehensive UI & workflow plugin for DeepSeek Harness featuring 6 brand identities, 9 bundled SIL OFL variable fonts, 9 adaptive gradients, a keyboard-driven model picker, and inline message editing."
+tagline: "Customize themes, CJK+Latin fonts, backgrounds, model picker, and turn actions in DSH"
+description: "DeepSeek Harness plugin with 6 brand presets, 9 offline SIL OFL variable fonts, 9 adaptive gradients, a keyboard-driven model picker, and inline historical message editing. Changes apply live."
 urlSlug: "dsh-theme-integration"
 locale: "en"
 order: 3
 featured: true
 status: "active"
 category: "plugin"
-stack: ["JavaScript", "CSS Custom Properties", "DeepSeek Harness", "SIL OFL Variable Fonts"]
+stack: ["JavaScript", "CSS Custom Properties", "DeepSeek Harness", "SIL OFL Fonts"]
 repoUrl: "https://github.com/qinvnb/dsh-theme-integration"
 releaseUrl: "https://github.com/qinvnb/dsh-theme-integration/releases/latest"
 installLinks:
@@ -18,22 +18,23 @@ installLinks:
 installCommand: "dsh plugin --profile web add github:qinvnb/dsh-theme-integration"
 icon: "../../../assets/images/projects/dsh-theme-integration-icon.png"
 highlights:
-  - "6 brand identities (DeepSeek, Claude, ChatGPT, Codex, Antigravity, Cursor) with independent accent color"
-  - "9 offline SIL OFL variable font files pairing distinct Latin and CJK typefaces plus local font uploads"
-  - "9 light/dark-adaptive ambient gradients with per-region frosted glass & opaque popover protection"
-  - "Command-style model picker with reasoning effort slider & inline historical message editing/reruns"
+  - "6 brand presets (DeepSeek, Claude, ChatGPT, Codex, Antigravity, Cursor) and custom --ti-accent"
+  - "9 bundled SIL OFL variable fonts with CJK+Latin pairings and local font upload up to 35 MB"
+  - "9 adaptive ambient gradients with per-region translucency and opaque popover protection"
+  - "Keyboard-driven model picker with reasoning effort slider and native branch-based turn editing"
 ---
 
-## Core Capabilities
+## Appearance & Typography
 
-### 1. Brand Identity & Accent Color
-Switch seamlessly across **DeepSeek**, **Claude**, **ChatGPT**, **Codex**, **Antigravity**, and **Cursor** visual presets, or set a custom window title, empty-chat greeting, and global `--ti-accent` color.
+Open **Settings → Theme Integration** after installing:
 
-### 2. Differentiated CJK + Latin Typography
-Ships **9 offline SIL OFL variable font files** (`Geist`, `Plus Jakarta Sans`, `Outfit`, `Lora`, `Fira Code`, `Inter`, `Noto Serif`, `JetBrains Mono`) alongside 9 curated CJK+Latin pairings, independent code font controls, font size/line-height sliders, and local `.woff2`/`.ttf`/`.otf` uploads.
+- **Brand & Accent**: Updates the sidebar brand mark, empty-chat welcome view, and window title bar, with independent `--ti-accent` color configuration.
+- **Fonts**: Bundles `Geist`, `Plus Jakarta Sans`, `Outfit`, `Lora`, `Fira Code`, `Inter`, `Noto Serif`, and `JetBrains Mono` alongside 9 CJK+Latin pairings, independent code font selection, size/line-height/weight sliders, and local `.woff2` / `.ttf` / `.otf` uploads.
+- **Backgrounds & Surfaces**: Targets `Main Chat`, `Left Sidebar`, `Right Panel`, and `Settings & Cards` independently while keeping `[popover]` and menu overlays opaque.
 
-### 3. Backgrounds & Opaque Popover Protection
-Includes 9 adaptive ambient gradients plus local/remote background images with per-region targeting (`Main Chat`, `Left Sidebar`, `Right Panel`, `Settings & Cards`), keeping `[popover]` menus and dropdowns solid and legible.
+## Model Picker & Turn Actions
 
-### 4. Command Model Picker & Turn Actions
-Adds vendor filter pills, keyboard navigation, and a segmented reasoning effort slider, plus inline message editing, retract-to-composer, rerun, and turn deletion powered by native DSH session branching with automatic model & reasoning inheritance.
+- **Model Picker**: Replaces the composer model dropdown with vendor filter pills, search input, arrow-key navigation, and a segmented reasoning effort slider.
+- **Turn Actions**: Edit and resend inline (`Enter` sends, `Shift+Enter` newline, `Esc` cancels), retract to composer, rerun, or delete turns via native DSH session forking while inheriting the current model and reasoning effort.
+
+Uploaded fonts and backgrounds are stored locally under `$DSH_HOME/storages/dsh-theme-integration/`.

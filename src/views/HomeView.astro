@@ -18,6 +18,13 @@ const persona = PERSONA[locale];
 
 const projects = await getProjectsForLocale(locale);
 const featuredProjects = projects.filter((p) => p.data.featured).slice(0, 4);
+const featuredWithMedia = featuredProjects.filter(
+  (p) => Boolean(p.data.cover ?? p.data.screenshots[0]?.image),
+);
+const featuredTextOnly = featuredProjects.filter(
+  (p) => !(p.data.cover ?? p.data.screenshots[0]?.image),
+);
+
 const { posts } = await getPostsForLocale(locale);
 const recentPosts = posts.slice(0, 4);
 const galleryItems = (await getGalleryItems()).slice(0, 2);
@@ -36,14 +43,7 @@ const galleryItems = (await getGalleryItems()).slice(0, 2);
     <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
       <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
         <div class="max-w-2xl animate-fade-up">
-          <div
-            class="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3 py-1 text-xs font-medium text-[var(--text-secondary)] backdrop-blur-xs"
-          >
-            <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"></span>
-            <span>{ui.hero.badge}</span>
-          </div>
-
-          <h1 class="mt-5 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+          <h1 class="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
             <span>{persona.name}</span>
             <span class="ml-2 text-lg font-medium text-[var(--text-muted)] sm:text-2xl">
               {persona.handle}
@@ -64,9 +64,7 @@ const galleryItems = (await getGalleryItems()).slice(0, 2);
               class="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)]"
             >
               <span>{ui.hero.exploreProjects}</span>
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+              <span aria-hidden="true">→</span>
             </a>
 
             <a
@@ -97,7 +95,7 @@ const galleryItems = (await getGalleryItems()).slice(0, 2);
         <div class="shrink-0 self-start md:self-center">
           <div class="relative">
             <div
-              class="absolute -inset-1.5 rounded-3xl bg-gradient-to-tr from-[var(--accent)]/30 to-indigo-500/20 blur-md"
+              class="absolute -inset-1.5 rounded-3xl bg-gradient-to-tr from-[var(--accent)]/25 to-indigo-500/15 blur-md"
               aria-hidden="true"
             ></div>
             <Image
@@ -113,7 +111,7 @@ const galleryItems = (await getGalleryItems()).slice(0, 2);
     </div>
   </section>
 
-  <!-- Primary Showcase: Featured Projects -->
+  <!-- Projects Section -->
   <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
     <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -133,16 +131,28 @@ const galleryItems = (await getGalleryItems()).slice(0, 2);
       </a>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-      {
-        featuredProjects.map((project, index) => (
-          <ProjectCard project={project} locale={locale} prominent={index < 2} />
-        ))
-      }
-    </div>
+    {
+      featuredWithMedia.length > 0 && (
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {featuredWithMedia.map((project) => (
+            <ProjectCard project={project} locale={locale} variant="grid" />
+          ))}
+        </div>
+      )
+    }
+
+    {
+      featuredTextOnly.length > 0 && (
+        <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {featuredTextOnly.map((project) => (
+            <ProjectCard project={project} locale={locale} variant="grid" />
+          ))}
+        </div>
+      )
+    }
   </section>
 
-  <!-- Secondary Section: Latest Writing -->
+  <!-- Latest Writing -->
   <section class="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/45">
     <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
       <div class="mb-8 flex flex-wrap items-end justify-between gap-4">

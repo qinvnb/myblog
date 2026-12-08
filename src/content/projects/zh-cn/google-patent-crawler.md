@@ -1,32 +1,32 @@
 ---
 title: "Google Patent Crawler"
-tagline: "仅依赖 Python 标准库的 Google Patents 分类检索与专利 PDF 断点续传下载工具"
-description: "按 CPC 分类号、关键词或公开号按月检索 Google Patents 结果并导出 CSV，支持断点续传、CSV 导出导入与批量校验下载专利 PDF。"
+tagline: "按 CPC 分类号、关键词或公开号检索 Google Patents 并下载专利 PDF"
+description: "基于 Python 3.10+ 标准库的三个独立脚本：按月保存检索结果 CSV（自动跳过已完成月份），导入离线 CSV，以及校验下载专利 PDF。"
 urlSlug: "google-patent-crawler"
 locale: "zh-cn"
 order: 5
 featured: false
 status: "maintained"
 category: "cli"
-stack: ["Python 3.10+", "Standard Library", "CSV Pipeline", "Google Patents"]
+stack: ["Python 3.10+", "Standard Library", "CSV", "Google Patents"]
 repoUrl: "https://github.com/qinvnb/Google-Patent-Crawler"
 installLinks:
-  - label: "查看 GitHub 仓库"
+  - label: "GitHub 仓库"
     url: "https://github.com/qinvnb/Google-Patent-Crawler"
     primary: true
 installCommand: "git clone https://github.com/qinvnb/Google-Patent-Crawler.git"
 highlights:
-  - "零第三方依赖：三步流水线脚本完全基于 Python 3.10+ 标准库编写"
-  - "按月断点续传：已完成的月份自动跳过，支持代理配置与限流保护"
-  - "离线 CSV 导入兼容：可直接解析 Google Patents 官方导出的 1,000 条 CSV 并补全 PDF 链接"
-  - "PDF 完整性校验与失败日志追踪（logs/download-failures.csv）"
+  - "仅使用 Python 3.10+ 标准库，无需额外安装第三方依赖"
+  - "按月断点续传：重复运行跳过已保存月份，传入 --refresh 重新抓取"
+  - "支持通过 --import-csv 离线导入 Google Patents 页面导出的 CSV"
+  - "下载前校验 PDF 有效性，失败记录写入 logs/download-failures.csv"
 ---
 
-## 三步工作流
+## 工作流程
 
-1. **`create_seeds.py`**：根据 CPC 分类号（如 `H01L`）、关键词或专利公开号以及起止年月生成 `seeds.csv`。
-2. **`crawler.py`**：逐月请求检索接口并落盘结果 CSV；已保存完成的月份自动跳过，支持 `--refresh` 刷新与 `--import-csv` 离线导入。
-3. **`crawler_download_patents_pdfs.py`**：读取结果 CSV 并下载验证后的专利 PDF 至 `downloaded_pdfs/`，支持 `--resolve-missing` 补全缺失下载链接。
+1. `create_seeds.py`：按 CPC 分类号（如 `H01L`）、关键词或公开号以及起止年月生成 `seeds.csv`。
+2. `crawler.py`：读取 `seeds.csv` 按月写入 `patents/patents_from_<start>_to_<end>.csv`；单个请求月份全部页完成后才落盘，遇到限流挑战时停止并保留已完成结果。
+3. `crawler_download_patents_pdfs.py`：读取结果 CSV 并将校验后的 PDF 保存至 `downloaded_pdfs/`，传入 `--resolve-missing` 可从公开详情页补全缺失的 PDF 下载链接。
 
 ```sh
 python create_seeds.py --query CN101000001A --start 2006-01 --language ALL --page-size 10

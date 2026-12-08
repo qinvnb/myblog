@@ -6,6 +6,7 @@ categories: ["工具"]
 tags: ["Docker", "镜像源"]
 urlSlug: "docker-image-source"
 locale: "zh-cn"
+cover: "../../../assets/images/posts/docker-image-source-cover.png"
 draft: false
 ---
 

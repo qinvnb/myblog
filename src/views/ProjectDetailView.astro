@@ -201,8 +201,8 @@ const currentPath = localePath(locale, `/projects/${data.urlSlug}/`);
           </h2>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {data.highlights.map((item) => (
-              <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm leading-relaxed text-[var(--text-secondary)]">
-                <span class="mr-2 font-bold text-[var(--accent)]">✦</span>
+              <div class="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+                <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true" />
                 <span>{item}</span>
               </div>
             ))}

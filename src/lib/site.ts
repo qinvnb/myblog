@@ -21,23 +21,23 @@ export const PERSONA: Record<Locale, AuthorPersona> = {
   'zh-cn': {
     name: '芩叶昔风',
     handle: '@qinvnb',
-    role: '独立开发者 · 工具作者 · 摄影记录者',
+    role: '开发者 / 摄影',
     tagline: '记录总是必要的……',
-    bio: '所敬有此间无量苦痛，所敬有余之未易初心。专注于桌面效率工具、AI Agent 宿主插件与本地工程体验打磨，也用镜头收集日常里的微光。',
+    bio: '所敬有此间无量苦痛，所敬有余之未易初心。平时写一些桌面小工具、DSH 插件和命令行脚本，偶尔拍些照片。',
   },
   en: {
     name: 'Merck Alkmooce',
     handle: '@qinvnb',
-    role: 'Indie Developer · Toolmaker · Photographer',
+    role: 'Developer / Photographer',
     tagline: 'Keeping records is always necessary...',
-    bio: 'What I revere is the endless suffering in this world. What I revere is the original intention I have never abandoned. Building native desktop utilities, AI agent harness plugins, and capturing quiet frames.',
+    bio: 'What I revere is the endless suffering in this world. What I revere is the original intention I have never abandoned. Building small desktop tools, DSH plugins, and CLI scripts, alongside photography.',
   },
   ja: {
     name: 'メルク・アルクモース',
     handle: '@qinvnb',
-    role: '個人開発者 · ツール制作 · フォトグラファー',
+    role: '開発・写真',
     tagline: '記録を残すのは常に必要です……',
-    bio: '私が敬重するのは、この世に満ちる果てしない苦しみである。私が敬重するのは、私が決して変えていない最初の思いである。デスクトップアプリや AI Agent プラグインの開発と、光影の記録を続けています。',
+    bio: '私が敬重するのは、この世に満ちる果てしない苦しみである。私が敬重するのは、私が決して変えていない最初の思いである。デスクトップツールや DSH プラグイン、CLI スクリプトの開発と写真を続けています。',
   },
 };
 
@@ -52,36 +52,36 @@ export const STACK_LINKS: AboutLink[] = [
     name: 'Astro 7',
     url: 'https://astro.build/',
     description: {
-      'zh-cn': '零客户端冗余 JS 的现代内容与作品展示框架',
-      en: 'Modern content-driven web framework with zero unnecessary client JS',
-      ja: '高速で軽量なコンテンツ主導の Web フレームワーク',
+      'zh-cn': '静态站点生成与内容集合',
+      en: 'Static site generation and content collections',
+      ja: '静的サイト生成とコンテンツ管理',
     },
   },
   {
     name: 'TypeScript',
     url: 'https://www.typescriptlang.org/',
     description: {
-      'zh-cn': '端到端严格类型约束的集合 Schema 与站点架构',
-      en: 'End-to-end strict typing across content schemas and site utilities',
-      ja: 'スキーマとユーティリティ全体の厳格な型安全性',
+      'zh-cn': '站点配置与脚本类型检查',
+      en: 'Type checking across site config and utilities',
+      ja: 'サイト設定とユーティリティの型チェック',
     },
   },
   {
     name: 'Tailwind CSS v4',
     url: 'https://tailwindcss.com/',
     description: {
-      'zh-cn': '克制留白、深浅主题与精确排版系统',
-      en: 'Design tokens, dark mode, and editorial responsive typography',
-      ja: 'クリーンな余白とダークモード対応のデザインシステム',
+      'zh-cn': '页面样式与深浅色主题',
+      en: 'Styling and light/dark theme tokens',
+      ja: 'スタイリングとライト・ダークテーマ',
     },
   },
   {
     name: 'GitHub Pages',
     url: 'https://pages.github.com/',
     description: {
-      'zh-cn': '通过 GitHub Actions 自动构建并发布静态产物',
-      en: 'Automated CI build and static deployment via GitHub Actions',
-      ja: 'GitHub Actions による自動ビルドと静的ホスティング',
+      'zh-cn': 'GitHub Actions 自动构建并发布',
+      en: 'Automated builds and static hosting via GitHub Actions',
+      ja: 'GitHub Actions による自動ビルドとホスティング',
     },
   },
 ];
