@@ -1,0 +1,89 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import { UI, buildAllLocaleUrls, localePath, type Locale } from '@/lib/i18n';
+import { getProjectsForLocale } from '@/lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = UI[locale];
+const projects = await getProjectsForLocale(locale);
+const categories = ['all', 'desktop', 'plugin', 'cli'] as const;
+---
+
+<BaseLayout
+  title={ui.projects.pageTitle}
+  description={ui.projects.pageDescription}
+  locale={locale}
+  currentPath={localePath(locale, '/projects/')}
+  alternateUrls={buildAllLocaleUrls('/projects/')}
+  ogSlug={`default-${locale}`}
+>
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+    <header class="max-w-2xl">
+      <h1 class="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        {ui.projects.pageTitle}
+      </h1>
+      <p class="mt-3 text-base text-[var(--text-secondary)]">
+        {ui.projects.pageDescription}
+      </p>
+    </header>
+
+    <!-- Category Filters -->
+    <div class="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Project categories">
+      {
+        categories.map((cat, idx) => (
+          <button
+            type="button"
+            data-filter-category={cat}
+            class:list={[
+              'project-filter-btn rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+              idx === 0
+                ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
+            ]}
+          >
+            {cat === 'all' ? ui.projects.all : ui.projects.categories[cat]}
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- Projects Grid -->
+    <div id="projects-grid" class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+      {projects.map((project) => <ProjectCard project={project} locale={locale} />)}
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  (() => {
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.project-filter-btn'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('#projects-grid [data-project-category]'));
+    if (buttons.length === 0 || cards.length === 0) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.filterCategory || 'all';
+
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('border-[var(--accent)]', active);
+          b.classList.toggle('bg-[var(--accent)]', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('border-[var(--border-subtle)]', !active);
+          b.classList.toggle('bg-[var(--bg-surface)]', !active);
+          b.classList.toggle('text-[var(--text-secondary)]', !active);
+        });
+
+        cards.forEach((card) => {
+          const cat = card.dataset.projectCategory;
+          card.classList.toggle('hidden', selected !== 'all' && cat !== selected);
+        });
+      });
+    });
+  })();
+</script>

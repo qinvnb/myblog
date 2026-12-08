@@ -1,0 +1,17 @@
+{
+  "title": {
+    "zh-cn": "星穹微光",
+    "en": "Celestial Horizon",
+    "ja": "星穹の微光"
+  },
+  "description": {
+    "zh-cn": "夜色与天际线之间的柔光渐变，曾作为旧版站点的背景画布。",
+    "en": "Soft twilight gradient along the horizon, originally featured as the canvas backdrop of the Hugo site.",
+    "ja": "夜色と地平線の間に広がる柔らかな光。旧サイトの背景ビジュアルとして制作された一枚。"
+  },
+  "image": "../../assets/images/gallery/celestial-horizon.webp",
+  "date": "2025-06-15T20:00:00+08:00",
+  "category": "landscape",
+  "featured": true,
+  "order": 2
+}

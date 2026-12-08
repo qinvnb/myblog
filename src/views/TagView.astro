@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+import { UI, localePath, type Locale } from '@/lib/i18n';
+import type { PostEntry } from '@/lib/content';
+
+interface Props {
+  locale: Locale;
+  tag: string;
+  posts: PostEntry[];
+}
+
+const { locale, tag, posts } = Astro.props;
+const ui = UI[locale];
+const currentPath = localePath(locale, `/tags/${encodeURIComponent(tag)}/`);
+---
+
+<BaseLayout
+  title={`#${tag}`}
+  description={`${ui.posts.tagsTitle}: #${tag}`}
+  locale={locale}
+  currentPath={currentPath}
+  alternateUrls={{ [locale]: currentPath }}
+  ogSlug={`default-${locale}`}
+>
+  <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+    <a
+      href={localePath(locale, '/tags/')}
+      class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+    >
+      ← {ui.posts.allTags}
+    </a>
+
+    <header class="mt-4">
+      <h1 class="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        #{tag}
+      </h1>
+      <p class="mt-2 text-sm text-[var(--text-secondary)]">{ui.posts.postCount(posts.length)}</p>
+    </header>
+
+    <div class="mt-8 grid grid-cols-1 gap-5">
+      {posts.map((post) => <PostCard post={post} locale={locale} />)}
+    </div>
+  </div>
+</BaseLayout>

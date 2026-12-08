@@ -1,0 +1,30 @@
+---
+import PostDetailView from '@/views/PostDetailView.astro';
+import { getPostAlternates, getPostsForLocale, getRelatedPosts } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const { posts } = await getPostsForLocale('zh-cn');
+  return Promise.all(
+    posts.map(async (post, index) => ({
+      params: { slug: post.data.urlSlug },
+      props: {
+        post,
+        alternateUrls: await getPostAlternates(post.data.urlSlug),
+        prevPost: index < posts.length - 1 ? posts[index + 1] : undefined,
+        nextPost: index > 0 ? posts[index - 1] : undefined,
+        relatedPosts: await getRelatedPosts(post),
+      },
+    })),
+  );
+}
+
+const { post, alternateUrls, prevPost, nextPost, relatedPosts } = Astro.props;
+---
+
+<PostDetailView
+  post={post}
+  alternateUrls={alternateUrls}
+  prevPost={prevPost}
+  nextPost={nextPost}
+  relatedPosts={relatedPosts}
+/>

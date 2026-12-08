@@ -1,0 +1,62 @@
+---
+import { DEFAULT_LOCALE, UI, localePath, type Locale } from '@/lib/i18n';
+import { PERSONA, SITE } from '@/lib/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = UI[locale];
+const persona = PERSONA[locale];
+const rssHref = locale === DEFAULT_LOCALE ? '/rss.xml' : `/${locale}/rss.xml`;
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-auto border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/70">
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
+    <div class="space-y-1.5">
+      <div class="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+        <span>{SITE.brand}</span>
+        <span class="text-[var(--text-muted)]">·</span>
+        <span class="text-[var(--text-secondary)]">{persona.name}</span>
+      </div>
+      <p class="text-xs text-[var(--text-muted)]">{ui.footer.tagline}</p>
+      <p class="text-xs text-[var(--text-muted)]">
+        © {year} {SITE.brand}. {ui.footer.builtWith}.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[var(--text-secondary)]">
+      <a href={localePath(locale, '/projects/')} class="transition-colors hover:text-[var(--text-primary)]">
+        {ui.nav.projects}
+      </a>
+      <a href={localePath(locale, '/posts/')} class="transition-colors hover:text-[var(--text-primary)]">
+        {ui.nav.posts}
+      </a>
+      <a href={localePath(locale, '/archives/')} class="transition-colors hover:text-[var(--text-primary)]">
+        {ui.nav.archives}
+      </a>
+      <a href={localePath(locale, '/gallery/')} class="transition-colors hover:text-[var(--text-primary)]">
+        {ui.nav.gallery}
+      </a>
+      <a href={rssHref} class="transition-colors hover:text-[var(--text-primary)]">
+        {ui.footer.rss}
+      </a>
+      <a href="/sitemap-index.xml" class="transition-colors hover:text-[var(--text-primary)]">
+        {ui.footer.sitemap}
+      </a>
+      <a
+        href={SITE.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-[var(--text-primary)]"
+      >
+        GitHub
+      </a>
+      <a href={SITE.email} class="transition-colors hover:text-[var(--text-primary)]">
+        Email
+      </a>
+    </div>
+  </div>
+</footer>

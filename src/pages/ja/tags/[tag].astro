@@ -1,0 +1,20 @@
+---
+import TagView from '@/views/TagView.astro';
+import { getPostsForLocale, getTagsForLocale } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const tags = await getTagsForLocale('ja');
+  const { posts } = await getPostsForLocale('ja');
+  return tags.map(({ tag }) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts.filter((p) => p.data.tags.includes(tag)),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<TagView locale="ja" tag={tag} posts={posts} />

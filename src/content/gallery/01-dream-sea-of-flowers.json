@@ -1,0 +1,17 @@
+{
+  "title": {
+    "zh-cn": "梦中的花海",
+    "en": "The Sea of Flowers in Dream",
+    "ja": "夢の中の花の海"
+  },
+  "description": {
+    "zh-cn": "澒濛之时，夐古之日，路行永夜，拾流光一染。",
+    "en": "A quiet visual frame preserved from the original site's About page.",
+    "ja": "永遠の夜を歩み、流れゆく光を一染め拾う。"
+  },
+  "image": "../../assets/images/gallery/dream-sea-of-flowers.webp",
+  "date": "2024-01-01T00:00:00+08:00",
+  "category": "artwork",
+  "featured": true,
+  "order": 1
+}

@@ -1,0 +1,160 @@
+---
+import { UI, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = UI[locale];
+---
+
+<dialog
+  id="media-lightbox"
+  aria-label="Image preview"
+  class="m-0 h-screen max-h-none w-screen max-w-none bg-zinc-950/92 p-4 text-zinc-100 backdrop:bg-transparent sm:p-8"
+>
+  <div class="mx-auto flex h-full max-w-6xl flex-col justify-between gap-4">
+    <!-- Top bar -->
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 text-xs text-zinc-300">
+        <span id="lightbox-counter" class="rounded-full bg-white/10 px-2.5 py-1 font-mono">1 / 1</span>
+        <span id="lightbox-title" class="font-medium text-zinc-100"></span>
+      </div>
+      <button
+        type="button"
+        id="lightbox-close"
+        aria-label={ui.gallery.close}
+        class="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-colors hover:bg-white/20"
+      >
+        <span>{ui.gallery.close}</span>
+      </button>
+    </div>
+
+    <!-- Image Stage -->
+    <div class="relative flex min-h-0 flex-1 items-center justify-center">
+      <button
+        type="button"
+        id="lightbox-prev"
+        aria-label={ui.gallery.previous}
+        class="absolute left-0 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white backdrop-blur-md transition-colors hover:bg-black/75 sm:left-2"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <img
+        id="lightbox-img"
+        src=""
+        alt=""
+        class="max-h-full max-w-full rounded-xl border border-white/10 object-contain shadow-2xl"
+      />
+
+      <button
+        type="button"
+        id="lightbox-next"
+        aria-label={ui.gallery.next}
+        class="absolute right-0 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white backdrop-blur-md transition-colors hover:bg-black/75 sm:right-2"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Caption & EXIF -->
+    <div class="mx-auto max-w-3xl text-center">
+      <p id="lightbox-caption" class="text-sm text-zinc-200"></p>
+      <p id="lightbox-meta" class="mt-1 font-mono text-xs text-zinc-400"></p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  (() => {
+    const dialog = document.getElementById('media-lightbox') as HTMLDialogElement | null;
+    const imgEl = document.getElementById('lightbox-img') as HTMLImageElement | null;
+    const titleEl = document.getElementById('lightbox-title');
+    const captionEl = document.getElementById('lightbox-caption');
+    const metaEl = document.getElementById('lightbox-meta');
+    const counterEl = document.getElementById('lightbox-counter');
+    const closeBtn = document.getElementById('lightbox-close');
+    const prevBtn = document.getElementById('lightbox-prev');
+    const nextBtn = document.getElementById('lightbox-next');
+
+    if (!dialog || !imgEl) return;
+
+    interface LightboxItem {
+      src: string;
+      alt: string;
+      title?: string;
+      caption?: string;
+      meta?: string;
+    }
+
+    let items: LightboxItem[] = [];
+    let activeIndex = 0;
+
+    const renderCurrent = () => {
+      const current = items[activeIndex];
+      if (!current) return;
+      imgEl.src = current.src;
+      imgEl.alt = current.alt;
+      if (titleEl) titleEl.textContent = current.title || '';
+      if (captionEl) captionEl.textContent = current.caption || '';
+      if (metaEl) metaEl.textContent = current.meta || '';
+      if (counterEl) counterEl.textContent = `${activeIndex + 1} / ${items.length}`;
+      const single = items.length <= 1;
+      prevBtn?.classList.toggle('hidden', single);
+      nextBtn?.classList.toggle('hidden', single);
+    };
+
+    const openGroup = (groupName: string, index: number) => {
+      const triggers = Array.from(
+        document.querySelectorAll<HTMLElement>(`[data-lightbox-group="${groupName}"]`),
+      );
+      items = triggers.map((el) => ({
+        src: el.dataset.lightboxSrc || '',
+        alt: el.dataset.lightboxAlt || '',
+        title: el.dataset.lightboxTitle || '',
+        caption: el.dataset.lightboxCaption || '',
+        meta: el.dataset.lightboxMeta || '',
+      }));
+      activeIndex = Math.max(0, Math.min(index, items.length - 1));
+      renderCurrent();
+      if (!dialog.open) dialog.showModal();
+    };
+
+    document.addEventListener('click', (e) => {
+      const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-lightbox-group]');
+      if (!target) return;
+      e.preventDefault();
+      const group = target.dataset.lightboxGroup || 'default';
+      const idx = Number(target.dataset.lightboxIndex || '0');
+      openGroup(group, idx);
+    });
+
+    closeBtn?.addEventListener('click', () => dialog.close());
+    prevBtn?.addEventListener('click', () => {
+      if (items.length <= 1) return;
+      activeIndex = (activeIndex - 1 + items.length) % items.length;
+      renderCurrent();
+    });
+    nextBtn?.addEventListener('click', () => {
+      if (items.length <= 1) return;
+      activeIndex = (activeIndex + 1) % items.length;
+      renderCurrent();
+    });
+
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!dialog.open) return;
+      if (e.key === 'ArrowLeft') prevBtn?.click();
+      else if (e.key === 'ArrowRight') nextBtn?.click();
+    });
+  })();
+</script>

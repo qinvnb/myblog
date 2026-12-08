@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import { UI, formatDate, localePath, type Locale } from '@/lib/i18n';
+import { calculateReadingTime } from '@/lib/reading-time';
+import type { PostEntry } from '@/lib/content';
+
+interface Props {
+  post: PostEntry;
+  locale: Locale;
+  compact?: boolean;
+}
+
+const { post, locale, compact = false } = Astro.props;
+const ui = UI[locale];
+const { data } = post;
+const href = localePath(locale, `/posts/${data.urlSlug}/`);
+const minutes = calculateReadingTime(post.body ?? '');
+---
+
+<article class="editorial-card group rounded-2xl p-5 sm:p-6">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]">
+        <time datetime={data.date.toISOString()}>{formatDate(data.date, locale)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{ui.posts.readingTime(minutes)}</span>
+        {
+          data.categories.length > 0 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span class="font-medium text-[var(--accent)]">{data.categories[0]}</span>
+            </>
+          )
+        }
+      </div>
+
+      <h3
+        class:list={[
+          'mt-2 font-bold tracking-tight text-[var(--text-primary)]',
+          compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl',
+        ]}
+      >
+        <a href={href} class="transition-colors group-hover:text-[var(--accent)]">
+          {data.title}
+        </a>
+      </h3>
+
+      <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+        {data.description}
+      </p>
+
+      {
+        data.tags.length > 0 && (
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            {data.tags.map((tag) => (
+              <a
+                href={localePath(locale, `/tags/${encodeURIComponent(tag)}/`)}
+                class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    {
+      !compact && data.cover && (
+        <a
+          href={href}
+          class="block aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] sm:w-44"
+        >
+          <Image
+            src={data.cover}
+            alt={data.title}
+            widths={[360]}
+            sizes="180px"
+            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        </a>
+      )
+    }
+  </div>
+</article>

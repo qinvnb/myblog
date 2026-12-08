@@ -1,0 +1,21 @@
+{
+  "name": "QINVNB",
+  "short_name": "QINVNB",
+  "description": "Personal brand, projects, photography, and technical notes by QINVNB.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/images/avatar.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}

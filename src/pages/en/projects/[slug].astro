@@ -1,0 +1,21 @@
+---
+import ProjectDetailView from '@/views/ProjectDetailView.astro';
+import { getProjectAlternates, getProjectsForLocale } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const projects = await getProjectsForLocale('en');
+  return Promise.all(
+    projects.map(async (project) => ({
+      params: { slug: project.data.urlSlug },
+      props: {
+        project,
+        alternateUrls: await getProjectAlternates(project.data.urlSlug),
+      },
+    })),
+  );
+}
+
+const { project, alternateUrls } = Astro.props;
+---
+
+<ProjectDetailView project={project} alternateUrls={alternateUrls} />

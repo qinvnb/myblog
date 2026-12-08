@@ -1,0 +1,168 @@
+---
+import { UI, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = UI[locale];
+---
+
+<dialog
+  id="search-dialog"
+  aria-label={ui.search.buttonLabel}
+  data-no-results={ui.search.noResults}
+  data-dev-notice={ui.search.devNotice}
+  data-empty-prompt={ui.search.emptyPrompt}
+  class="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0 text-[var(--text-primary)] shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-xs"
+>
+  <div class="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3">
+    <svg class="h-4 w-4 shrink-0 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+    </svg>
+    <input
+      id="search-input"
+      type="search"
+      autocomplete="off"
+      placeholder={ui.search.placeholder}
+      class="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+    />
+    <button
+      type="button"
+      id="search-close"
+      class="rounded-md border border-[var(--border-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+    >
+      Esc
+    </button>
+  </div>
+
+  <div id="search-results" class="max-h-[60vh] overflow-y-auto p-3 text-sm">
+    <p class="px-3 py-8 text-center text-xs text-[var(--text-muted)]">{ui.search.emptyPrompt}</p>
+  </div>
+</dialog>
+
+<script>
+  (() => {
+    const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
+    const trigger = document.getElementById('search-trigger');
+    const closeBtn = document.getElementById('search-close');
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    const resultsBox = document.getElementById('search-results');
+
+    if (!dialog || !input || !resultsBox) return;
+
+    const noResultsMsg = dialog.dataset.noResults || 'No results';
+    const devNoticeMsg = dialog.dataset.devNotice || 'Index not built yet';
+    const emptyPromptMsg = dialog.dataset.emptyPrompt || '';
+
+    type PagefindResultItem = {
+      data: () => Promise<{
+        url: string;
+        meta?: { title?: string };
+        excerpt?: string;
+      }>;
+    };
+
+    type PagefindModule = {
+      init: () => Promise<void>;
+      search: (query: string) => Promise<{ results: PagefindResultItem[] }>;
+    };
+
+    let pagefind: PagefindModule | null = null;
+    let loadFailed = false;
+
+    const ensurePagefind = async () => {
+      if (pagefind || loadFailed) return pagefind;
+      try {
+        const pfUrl = '/pagefind/pagefind.js';
+        const mod = (await import(/* @vite-ignore */ pfUrl)) as PagefindModule;
+        await mod.init();
+        pagefind = mod;
+        return pagefind;
+      } catch {
+        loadFailed = true;
+        return null;
+      }
+    };
+
+    const escapeHtml = (s: string) =>
+      s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const renderPrompt = (text: string) => {
+      resultsBox.innerHTML = `<p class="px-3 py-8 text-center text-xs text-[var(--text-muted)]">${escapeHtml(text)}</p>`;
+    };
+
+    const openSearch = async () => {
+      if (!dialog.open) dialog.showModal();
+      input.focus();
+      await ensurePagefind();
+      if (loadFailed && !input.value.trim()) {
+        renderPrompt(devNoticeMsg);
+      }
+    };
+
+    const closeSearch = () => {
+      if (dialog.open) dialog.close();
+    };
+
+    trigger?.addEventListener('click', openSearch);
+    document.querySelectorAll('[data-open-search]').forEach((el) => {
+      el.addEventListener('click', openSearch);
+    });
+    closeBtn?.addEventListener('click', closeSearch);
+
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) closeSearch();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (dialog.open) closeSearch();
+        else openSearch();
+      }
+    });
+
+    let debounceTimer: number | undefined;
+    input.addEventListener('input', () => {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(async () => {
+        const query = input.value.trim();
+        if (!query) {
+          renderPrompt(emptyPromptMsg);
+          return;
+        }
+        const pf = await ensurePagefind();
+        if (!pf) {
+          renderPrompt(devNoticeMsg);
+          return;
+        }
+        const searchRes = await pf.search(query);
+        const top = await Promise.all(searchRes.results.slice(0, 10).map((r) => r.data()));
+        if (top.length === 0) {
+          renderPrompt(noResultsMsg);
+          return;
+        }
+        resultsBox.innerHTML = top
+          .map(
+            (item) => `
+            <a
+              href="${escapeHtml(item.url)}"
+              class="block rounded-xl p-3 transition-colors hover:bg-[var(--bg-subtle)]"
+            >
+              <div class="font-semibold text-[var(--text-primary)]">${escapeHtml(item.meta?.title || item.url)}</div>
+              <div class="mt-1 line-clamp-2 text-xs text-[var(--text-secondary)]">${item.excerpt || ''}</div>
+            </a>
+          `,
+          )
+          .join('');
+      }, 140);
+    });
+  })();
+</script>

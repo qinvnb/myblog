@@ -1,0 +1,236 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import PostCard from '@/components/PostCard.astro';
+import avatarImg from '@/assets/images/avatar.webp';
+import { UI, buildAllLocaleUrls, localePath, type Locale } from '@/lib/i18n';
+import { PERSONA, SITE } from '@/lib/site';
+import { getGalleryItems, getPostsForLocale, getProjectsForLocale } from '@/lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = UI[locale];
+const persona = PERSONA[locale];
+
+const projects = await getProjectsForLocale(locale);
+const featuredProjects = projects.filter((p) => p.data.featured).slice(0, 4);
+const { posts } = await getPostsForLocale(locale);
+const recentPosts = posts.slice(0, 4);
+const galleryItems = (await getGalleryItems()).slice(0, 2);
+---
+
+<BaseLayout
+  title={SITE.brand}
+  description={persona.bio}
+  locale={locale}
+  currentPath={localePath(locale, '/')}
+  alternateUrls={buildAllLocaleUrls('/')}
+  ogSlug={`default-${locale}`}
+>
+  <!-- Hero Section -->
+  <section class="hero-atmosphere border-b border-[var(--border-subtle)]">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+      <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-2xl animate-fade-up">
+          <div
+            class="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3 py-1 text-xs font-medium text-[var(--text-secondary)] backdrop-blur-xs"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"></span>
+            <span>{ui.hero.badge}</span>
+          </div>
+
+          <h1 class="mt-5 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+            <span>{persona.name}</span>
+            <span class="ml-2 text-lg font-medium text-[var(--text-muted)] sm:text-2xl">
+              {persona.handle}
+            </span>
+          </h1>
+
+          <p class="mt-3 text-base font-medium text-[var(--accent)] sm:text-lg">
+            {persona.tagline}
+          </p>
+
+          <p class="mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            {persona.bio}
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a
+              href={localePath(locale, '/projects/')}
+              class="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[var(--accent-hover)]"
+            >
+              <span>{ui.hero.exploreProjects}</span>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+
+            <a
+              href={localePath(locale, '/posts/')}
+              class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]"
+            >
+              <span>{ui.hero.readBlog}</span>
+            </a>
+
+            <a
+              href={SITE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="shrink-0 self-start md:self-center">
+          <div class="relative">
+            <div
+              class="absolute -inset-1.5 rounded-3xl bg-gradient-to-tr from-[var(--accent)]/30 to-indigo-500/20 blur-md"
+              aria-hidden="true"
+            ></div>
+            <Image
+              src={avatarImg}
+              alt={persona.name}
+              width={160}
+              height={160}
+              class="relative h-28 w-28 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] object-cover shadow-md sm:h-36 sm:w-36"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Primary Showcase: Featured Projects -->
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          {ui.sections.featuredProjects}
+        </h2>
+        <p class="mt-1.5 text-sm text-[var(--text-secondary)]">
+          {ui.sections.featuredProjectsSub}
+        </p>
+      </div>
+      <a
+        href={localePath(locale, '/projects/')}
+        class="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
+      >
+        <span>{ui.sections.viewAllProjects}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      {
+        featuredProjects.map((project, index) => (
+          <ProjectCard project={project} locale={locale} prominent={index < 2} />
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Secondary Section: Latest Writing -->
+  <section class="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/45">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            {ui.sections.latestPosts}
+          </h2>
+          <p class="mt-1 text-sm text-[var(--text-secondary)]">
+            {ui.sections.latestPostsSub}
+          </p>
+        </div>
+        <div class="flex items-center gap-4 text-sm font-semibold">
+          <a
+            href={localePath(locale, '/archives/')}
+            class="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            {ui.sections.viewArchives}
+          </a>
+          <a
+            href={localePath(locale, '/posts/')}
+            class="text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
+          >
+            {ui.sections.viewAllPosts} →
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4">
+        {recentPosts.map((post) => <PostCard post={post} locale={locale} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Photography Strip -->
+  {
+    galleryItems.length > 0 && (
+      <section class="border-t border-[var(--border-subtle)]">
+        <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+                {ui.sections.photography}
+              </h2>
+              <p class="mt-1 text-sm text-[var(--text-secondary)]">
+                {ui.sections.photographySub}
+              </p>
+            </div>
+            <a
+              href={localePath(locale, '/gallery/')}
+              class="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
+            >
+              <span>{ui.sections.viewGallery}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {galleryItems.map((item, idx) => (
+              <button
+                type="button"
+                data-lightbox-group="home-gallery"
+                data-lightbox-index={idx}
+                data-lightbox-src={item.data.image.src}
+                data-lightbox-alt={item.data.title[locale]}
+                data-lightbox-title={item.data.title[locale]}
+                data-lightbox-caption={item.data.description[locale]}
+                class="editorial-card group relative overflow-hidden rounded-2xl text-left"
+              >
+                <div class="aspect-[16/10] w-full overflow-hidden">
+                  <Image
+                    src={item.data.image}
+                    alt={item.data.title[locale]}
+                    widths={[640, 1024]}
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <div class="p-4 sm:p-5">
+                  <h3 class="font-semibold text-[var(--text-primary)]">{item.data.title[locale]}</h3>
+                  <p class="mt-1 line-clamp-1 text-xs text-[var(--text-secondary)]">
+                    {item.data.description[locale]}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

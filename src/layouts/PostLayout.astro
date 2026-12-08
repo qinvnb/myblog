@@ -1,0 +1,308 @@
+---
+import 'katex/dist/katex.min.css';
+import { Image } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import PostCard from '@/components/PostCard.astro';
+import { LOCALES, LOCALE_META, UI, formatDate, localePath, type Locale } from '@/lib/i18n';
+import { calculateReadingTime } from '@/lib/reading-time';
+import type { PostEntry } from '@/lib/content';
+
+interface Props {
+  post: PostEntry;
+  headings: MarkdownHeading[];
+  alternateUrls: Partial<Record<Locale, string>>;
+  prevPost?: PostEntry;
+  nextPost?: PostEntry;
+  relatedPosts: PostEntry[];
+}
+
+const { post, headings, alternateUrls, prevPost, nextPost, relatedPosts } = Astro.props;
+const { data } = post;
+const locale = data.locale;
+const ui = UI[locale];
+const minutes = calculateReadingTime(post.body ?? '');
+const currentPath = localePath(locale, `/posts/${data.urlSlug}/`);
+const availableAltLocales = LOCALES.filter((l) => l !== locale && Boolean(alternateUrls[l]));
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  locale={locale}
+  currentPath={currentPath}
+  alternateUrls={alternateUrls}
+  ogSlug={`posts-${locale}-${data.urlSlug}`}
+  ogType="article"
+  publishedTime={data.date}
+>
+  <!-- Reading progress bar -->
+  <div
+    id="reading-progress"
+    aria-hidden="true"
+    class="fixed left-0 top-0 z-50 h-0.5 w-0 bg-[var(--accent)] transition-[width] duration-75"
+  ></div>
+
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14" data-pagefind-body>
+    <!-- Breadcrumb -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <a
+        href={localePath(locale, '/posts/')}
+        class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5m6-6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>{ui.posts.backToPosts}</span>
+      </a>
+
+      {
+        availableAltLocales.length > 0 && (
+          <div class="flex items-center gap-2 text-xs">
+            {availableAltLocales.map((altLoc) => (
+              <a
+                href={alternateUrls[altLoc]}
+                class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                {LOCALE_META[altLoc].label}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <!-- Article Header -->
+    <header class="mb-10 max-w-3xl">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]">
+        <time datetime={data.date.toISOString()}>{formatDate(data.date, locale)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{ui.posts.readingTime(minutes)}</span>
+        {
+          data.categories.map((cat) => (
+            <>
+              <span aria-hidden="true">·</span>
+              <span class="font-medium text-[var(--accent)]">{cat}</span>
+            </>
+          ))
+        }
+      </div>
+
+      <h1 class="mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        {data.title}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">{data.description}</p>
+
+      {
+        data.tags.length > 0 && (
+          <div class="mt-4 flex flex-wrap gap-2">
+            {data.tags.map((tag) => (
+              <a
+                href={localePath(locale, `/tags/${encodeURIComponent(tag)}/`)}
+                class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      data.cover && (
+        <div class="mb-10 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <Image
+            src={data.cover}
+            alt={data.title}
+            widths={[800, 1200]}
+            sizes="(max-width: 1024px) 100vw, 1100px"
+            class="max-h-[420px] w-full object-cover"
+          />
+        </div>
+      )
+    }
+
+    <!-- Body + TOC Grid -->
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_250px]">
+      <div class="min-w-0">
+        <div class="lg:hidden">
+          <TableOfContents headings={headings} locale={locale} />
+        </div>
+
+        <article
+          id="article-prose"
+          lang={LOCALE_META[locale].htmlLang}
+          data-copy-label={ui.posts.copyCode}
+          data-copied-label={ui.posts.copiedCode}
+          class="prose-article rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-10"
+        >
+          <slot />
+        </article>
+
+        <!-- License -->
+        <div class="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-xs leading-relaxed text-[var(--text-secondary)]">
+          <span class="font-semibold text-[var(--text-primary)]">{ui.posts.licenseLabel}: </span>
+          <span>{ui.posts.licenseText}</span>
+        </div>
+
+        <!-- Prev / Next Navigation -->
+        {
+          (prevPost || nextPost) && (
+            <nav class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Post navigation">
+              {prevPost ? (
+                <a
+                  href={localePath(locale, `/posts/${prevPost.data.urlSlug}/`)}
+                  class="editorial-card rounded-2xl p-4"
+                >
+                  <div class="text-xs font-medium text-[var(--text-muted)]">← {ui.posts.previousPost}</div>
+                  <div class="mt-1 font-semibold text-[var(--text-primary)]">{prevPost.data.title}</div>
+                </a>
+              ) : (
+                <div />
+              )}
+              {nextPost && (
+                <a
+                  href={localePath(locale, `/posts/${nextPost.data.urlSlug}/`)}
+                  class="editorial-card rounded-2xl p-4 text-right"
+                >
+                  <div class="text-xs font-medium text-[var(--text-muted)]">{ui.posts.nextPost} →</div>
+                  <div class="mt-1 font-semibold text-[var(--text-primary)]">{nextPost.data.title}</div>
+                </a>
+              )}
+            </nav>
+          )
+        }
+
+        <!-- Related Posts -->
+        {
+          relatedPosts.length > 0 && (
+            <section class="mt-12">
+              <h2 class="mb-4 text-lg font-bold tracking-tight text-[var(--text-primary)]">
+                {ui.posts.relatedPosts}
+              </h2>
+              <div class="grid grid-cols-1 gap-4">
+                {relatedPosts.map((rp) => (
+                  <PostCard post={rp} locale={locale} compact />
+                ))}
+              </div>
+            </section>
+          )
+        }
+      </div>
+
+      <div class="hidden lg:block">
+        <TableOfContents headings={headings} locale={locale} />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  (() => {
+    const progress = document.getElementById('reading-progress');
+    const article = document.getElementById('article-prose');
+    if (!article) return;
+
+    // Reading progress
+    const updateProgress = () => {
+      if (!progress) return;
+      const rect = article.getBoundingClientRect();
+      const total = Math.max(1, article.offsetHeight - window.innerHeight * 0.6);
+      const passed = Math.max(0, -rect.top + window.innerHeight * 0.15);
+      const pct = Math.min(100, (passed / total) * 100);
+      progress.style.width = `${pct.toFixed(1)}%`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // Wrap tables in scrollable containers
+    article.querySelectorAll('table').forEach((table) => {
+      if (table.parentElement?.classList.contains('table-scroll')) return;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-scroll';
+      table.parentNode?.insertBefore(wrapper, table);
+      wrapper.appendChild(table);
+    });
+
+    // Enhance code blocks with language badge + copy button
+    const copyLabel = article.dataset.copyLabel || 'Copy';
+    const copiedLabel = article.dataset.copiedLabel || 'Copied';
+
+    const mermaidBlocks: Array<{ container: HTMLElement; source: string }> = [];
+
+    article.querySelectorAll('pre').forEach((pre) => {
+      const lang = pre.getAttribute('data-language') || '';
+      if (lang === 'mermaid') {
+        const container = document.createElement('div');
+        container.className = 'mermaid-diagram';
+        const source = pre.textContent || '';
+        pre.replaceWith(container);
+        mermaidBlocks.push({ container, source });
+        return;
+      }
+
+      if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block-wrapper';
+
+      const header = document.createElement('div');
+      header.className = 'code-block-header';
+
+      const langSpan = document.createElement('span');
+      langSpan.className = 'font-mono uppercase tracking-wider text-[11px]';
+      langSpan.textContent = lang || 'text';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className =
+        'rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]';
+      copyBtn.textContent = copyLabel;
+
+      copyBtn.addEventListener('click', async () => {
+        const codeText = pre.textContent || '';
+        try {
+          await navigator.clipboard.writeText(codeText);
+          copyBtn.textContent = copiedLabel;
+          window.setTimeout(() => {
+            copyBtn.textContent = copyLabel;
+          }, 1600);
+        } catch {}
+      });
+
+      header.appendChild(langSpan);
+      header.appendChild(copyBtn);
+
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(header);
+      wrapper.appendChild(pre);
+    });
+
+    // Lazy load Mermaid only when blocks exist
+    if (mermaidBlocks.length > 0) {
+      const renderMermaid = async () => {
+        const { default: mermaid } = await import('mermaid');
+        const isDark = document.documentElement.classList.contains('dark');
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose',
+        });
+        for (let i = 0; i < mermaidBlocks.length; i++) {
+          const item = mermaidBlocks[i];
+          if (!item) continue;
+          const id = `mermaid-${i}-${Date.now()}`;
+          const { svg } = await mermaid.render(id, item.source);
+          item.container.innerHTML = svg;
+        }
+      };
+
+      renderMermaid();
+      window.addEventListener('theme:changed', () => {
+        renderMermaid();
+      });
+    }
+  })();
+</script>

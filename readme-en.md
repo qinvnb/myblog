@@ -4,24 +4,35 @@
 
 [Visit the site](https://qinvnb.github.io/) · [Deployment workflow](.github/workflows/deploy.yml)
 
-Personal blog and technical notes, built with Hugo and the [Hugo Narrow theme](https://github.com/tom2almighty/hugo-narrow). Articles live in `content/`, site configuration in `hugo.yaml`, and custom styles in `assets/css/custom/`.
+Personal brand, open-source project showcase, photography gallery, and technical blog built with **Astro 7 + TypeScript + Tailwind CSS v4**, featuring trilingual localization (**简体中文 / English / 日本語**), light/dark/system themes, KaTeX math, Mermaid diagrams, Pagefind search, and build-time OpenGraph PNG generation.
 
-## Preview locally
+## Project Structure
 
-Install [Hugo Extended](https://gohugo.io/installation/) and clone the repository with the theme submodule.
+- `src/content/projects/{zh-cn,en,ja}/`: Open-source project pages, screenshots, and install links
+- `src/content/posts/{zh-cn,en,ja}/`: Markdown blog posts with KaTeX, Mermaid, and dual-theme Shiki highlighting
+- `src/content/gallery/`: Photography and visual gallery metadata
+- `src/views/` & `src/pages/`: Shared localized views and Astro routes
+- `src/pages/og/[...slug].png.ts`: Build-time OG image generator via `@resvg/resvg-js`
+
+## Local Development
+
+Requires **Node.js >= 22.23.4** (Node 24 recommended).
 
 ```sh
-git clone --recurse-submodules https://github.com/qinvnb/qinvnb.github.io.git
+git clone https://github.com/qinvnb/qinvnb.github.io.git
 cd qinvnb.github.io
-hugo server -D
+npm install
+npm run dev
 ```
 
-Open [http://localhost:1313/](http://localhost:1313/) to preview the site. In an existing clone, run `git submodule update --init --recursive` if the theme is missing.
+Open [http://localhost:4321/](http://localhost:4321/) to preview locally.
 
-## Build and deploy
+### Typecheck & Production Build
 
 ```sh
-hugo --minify
+npm run check   # Runs astro check && tsc --noEmit
+npm run build   # Builds dist/ and generates the Pagefind search index
+npm run preview # Previews the production build locally
 ```
 
-The generated site is written to `public/`. A push to `main` triggers GitHub Actions to fetch the theme, build the site, and publish the generated files to the `gh-pages` branch.
+Pushing to `main` triggers GitHub Actions to run type checks, build the site, generate the search index, and deploy `dist/` to `gh-pages`.
