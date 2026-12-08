@@ -23,21 +23,21 @@ export const PERSONA: Record<Locale, AuthorPersona> = {
     handle: '@qinvnb',
     role: '开发者 / 摄影',
     tagline: '记录总是必要的……',
-    bio: '所敬有此间无量苦痛，所敬有余之未易初心。平时写一些桌面小工具、DSH 插件和命令行脚本，偶尔拍些照片。',
+    bio: '所敬有此间无量苦痛，所敬有余之未易初心。',
   },
   en: {
     name: 'Merck Alkmooce',
     handle: '@qinvnb',
     role: 'Developer / Photographer',
     tagline: 'Keeping records is always necessary...',
-    bio: 'What I revere is the endless suffering in this world. What I revere is the original intention I have never abandoned. Building small desktop tools, DSH plugins, and CLI scripts, alongside photography.',
+    bio: 'What I revere is the endless suffering in this world. What I revere is the original intention I have never abandoned.',
   },
   ja: {
     name: 'メルク・アルクモース',
     handle: '@qinvnb',
     role: '開発・写真',
     tagline: '記録を残すのは常に必要です……',
-    bio: '私が敬重するのは、この世に満ちる果てしない苦しみである。私が敬重するのは、私が決して変えていない最初の思いである。デスクトップツールや DSH プラグイン、CLI スクリプトの開発と写真を続けています。',
+    bio: '私が敬重するのは、この世に満ちる果てしない苦しみである。私が敬重するのは、私が決して変えていない最初の思いである。',
   },
 };
 
