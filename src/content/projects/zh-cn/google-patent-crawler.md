@@ -4,7 +4,7 @@ tagline: "按 CPC 分类号、关键词或公开号检索 Google Patents 并下�
 description: "基于 Python 3.10+ 标准库的三个独立脚本：按月保存检索结果 CSV（自动跳过已完成月份），导入离线 CSV，以及校验下载专利 PDF。"
 urlSlug: "google-patent-crawler"
 locale: "zh-cn"
-order: 5
+order: 6
 featured: false
 status: "maintained"
 category: "cli"

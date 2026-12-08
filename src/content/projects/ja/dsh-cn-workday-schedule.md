@@ -4,7 +4,7 @@ tagline: "中国の法定祝日・振替出勤日に対応する DeepSeek Harnes
 description: "ランタイム依存ゼロの純粋 ESM プラグイン。2026–2027 年の中国国務院祝日・振替出勤データを同梱し、ネイティブ定期タスクの次回実行日を自動更新します。"
 urlSlug: "dsh-cn-workday-schedule"
 locale: "ja"
-order: 4
+order: 5
 featured: true
 status: "active"
 category: "plugin"

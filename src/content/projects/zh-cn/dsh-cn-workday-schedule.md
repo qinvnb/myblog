@@ -4,7 +4,7 @@ tagline: "为 DeepSeek Harness 自动化任务提供中国法定节假日与调�
 description: "纯 ESM 实现的 DSH 宿主机插件（零运行时依赖）：内置 2026–2027 年国务院放假与调休数据，在原生定时任务每次投递后自动计算并预约下一个中国法定触发日。"
 urlSlug: "dsh-cn-workday-schedule"
 locale: "zh-cn"
-order: 4
+order: 5
 featured: true
 status: "active"
 category: "plugin"

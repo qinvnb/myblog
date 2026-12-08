@@ -17,7 +17,7 @@ const ui = UI[locale];
 const persona = PERSONA[locale];
 
 const projects = await getProjectsForLocale(locale);
-const featuredProjects = projects.filter((p) => p.data.featured).slice(0, 4);
+const featuredProjects = projects.filter((p) => p.data.featured);
 const featuredWithMedia = featuredProjects.filter(
   (p) => Boolean(p.data.cover ?? p.data.screenshots[0]?.image),
 );
@@ -143,7 +143,12 @@ const galleryItems = (await getGalleryItems()).slice(0, 2);
 
     {
       featuredTextOnly.length > 0 && (
-        <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div
+          class:list={[
+            'mt-5 grid grid-cols-1 gap-5',
+            featuredTextOnly.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2',
+          ]}
+        >
           {featuredTextOnly.map((project) => (
             <ProjectCard project={project} locale={locale} variant="grid" />
           ))}

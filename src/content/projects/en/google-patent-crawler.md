@@ -4,7 +4,7 @@ tagline: "Search Google Patents by CPC code, keywords, or publication number and
 description: "Three Python 3.10+ standard-library scripts to save monthly search results as resumable CSV files, ingest Google Patents CSV exports offline, and download validated patent PDFs."
 urlSlug: "google-patent-crawler"
 locale: "en"
-order: 5
+order: 6
 featured: false
 status: "maintained"
 category: "cli"

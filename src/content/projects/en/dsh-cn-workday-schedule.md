@@ -4,7 +4,7 @@ tagline: "Chinese statutory holiday and makeup-workday scheduling for DeepSeek H
 description: "Pure ESM DSH host plugin with zero runtime dependencies. Bundles 2026–2027 State Council holiday calendars and deterministically advances bound Automation tasks after each delivery."
 urlSlug: "dsh-cn-workday-schedule"
 locale: "en"
-order: 4
+order: 5
 featured: true
 status: "active"
 category: "plugin"

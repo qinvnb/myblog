@@ -4,7 +4,7 @@ tagline: "Customize themes, CJK+Latin fonts, backgrounds, model picker, and turn
 description: "DeepSeek Harness plugin with 6 brand presets, 9 offline SIL OFL variable fonts, 9 adaptive gradients, a keyboard-driven model picker, and inline historical message editing. Changes apply live."
 urlSlug: "dsh-theme-integration"
 locale: "en"
-order: 3
+order: 4
 featured: true
 status: "active"
 category: "plugin"

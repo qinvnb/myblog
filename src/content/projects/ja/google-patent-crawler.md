@@ -4,7 +4,7 @@ tagline: "CPC 分類・キーワード・公開番号による Google Patents �
 description: "Python 3.10+ の標準ライブラリのみで動作する 3 つのスクリプト。月次単位でのレジューム対応検索 CSV 保存、エクスポート CSV の取り込み、検証済み特許 PDF のダウンロードを行います。"
 urlSlug: "google-patent-crawler"
 locale: "ja"
-order: 5
+order: 6
 featured: false
 status: "maintained"
 category: "cli"

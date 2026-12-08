@@ -4,7 +4,7 @@ tagline: "DeepSeek Harness のテーマ・フォント・背景・モデルピ�
 description: "DeepSeek Harness 向けの見た目と操作性の拡張プラグイン。6 ブランドプリセット、9 つのオフライン可変フォント、背景透過設定、キーボード対応モデル選択、過去メッセージ編集に対応。"
 urlSlug: "dsh-theme-integration"
 locale: "ja"
-order: 3
+order: 4
 featured: true
 status: "active"
 category: "plugin"

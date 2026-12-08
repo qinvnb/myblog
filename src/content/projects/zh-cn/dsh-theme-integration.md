@@ -4,7 +4,7 @@ tagline: "DeepSeek Harness 外观主题、中英字体、背景材质与模型�
 description: "为 DeepSeek Harness 提供品牌预设、中英差异化字体、9 套渐变/自定义背景、键盘驱动的模型选择器以及历史消息原地编辑、撤回和分支重发，所有外观设置实时生效。"
 urlSlug: "dsh-theme-integration"
 locale: "zh-cn"
-order: 3
+order: 4
 featured: true
 status: "active"
 category: "plugin"
