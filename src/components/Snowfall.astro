@@ -1,7 +1,14 @@
 ---
+interface Props {
+  subtle?: boolean;
+}
+
+const { subtle = false } = Astro.props;
+
 interface Flake {
   shape: number;
   x: number;
+  mobileX?: number;
   size: number;
   opacity: number;
   duration: number;
@@ -12,7 +19,6 @@ interface Flake {
   spinDuration: number;
   spinReverse: boolean;
   tone: 'a' | 'b';
-  mobileTrim: boolean;
 }
 
 // Deterministic PRNG so SSR output stays reproducible across builds
@@ -28,6 +34,8 @@ const rand = createRng(20261209);
 
 interface TierSpec {
   count: number;
+  mobileCount: number;
+  bands?: readonly (readonly [number, number])[];
   minSize: number;
   maxSize: number;
   minDur: number;
@@ -40,31 +48,40 @@ interface TierSpec {
 
 const TIERS: TierSpec[] = [
   // Micro background crystals
-  { count: 12, minSize: 6, maxSize: 9, minDur: 20, maxDur: 27, minOpacity: 0.42, maxOpacity: 0.6, minSway: 12, maxSway: 22 },
+  { count: 12, mobileCount: 10, minSize: 6, maxSize: 9, minDur: 20, maxDur: 27, minOpacity: 0.42, maxOpacity: 0.6, minSway: 12, maxSway: 22 },
   // Small drifting crystals
-  { count: 12, minSize: 11, maxSize: 16, minDur: 15, maxDur: 21, minOpacity: 0.56, maxOpacity: 0.74, minSway: 18, maxSway: 32 },
+  { count: 12, mobileCount: 8, minSize: 11, maxSize: 16, minDur: 15, maxDur: 21, minOpacity: 0.56, maxOpacity: 0.74, minSway: 18, maxSway: 32 },
   // Medium crisp crystals
-  { count: 9, minSize: 19, maxSize: 26, minDur: 11, maxDur: 16, minOpacity: 0.68, maxOpacity: 0.85, minSway: 24, maxSway: 42 },
-  // Prominent hero foreground crystals
-  { count: 5, minSize: 30, maxSize: 40, minDur: 8.5, maxDur: 12, minOpacity: 0.74, maxOpacity: 0.9, minSway: 30, maxSway: 52 },
+  { count: 9, mobileCount: 0, minSize: 19, maxSize: 24, minDur: 11, maxDur: 16, minOpacity: 0.6, maxOpacity: 0.76, minSway: 24, maxSway: 42 },
+  // Foreground crystals stay near the edges.
+  { count: 4, mobileCount: 0, bands: [[2, 14], [85, 95]], minSize: 26, maxSize: 32, minDur: 10, maxDur: 14, minOpacity: 0.5, maxOpacity: 0.65, minSway: 26, maxSway: 42 },
 ];
 
+const VIEWPORT_BANDS = [[1, 97]] as const;
 const flakes: Flake[] = [];
-let index = 0;
 
 for (const tier of TIERS) {
+  const bands = tier.bands ?? VIEWPORT_BANDS;
   for (let i = 0; i < tier.count; i++) {
+    const index = flakes.length;
     const duration = +(tier.minDur + rand() * (tier.maxDur - tier.minDur)).toFixed(2);
     const delay = +(-rand() * duration).toFixed(2);
     const swayDuration = +(3.4 + rand() * 3.2).toFixed(2);
     const swayDelay = +(-rand() * swayDuration).toFixed(2);
-    // Spread horizontal slots evenly while adding jitter so there are no vertical stripes
-    const slot = (index + 0.15 + rand() * 0.7) / 38;
-    const x = +(slot * 98 + 1).toFixed(2);
+    // Give each size tier its own slots so size and horizontal position stay independent.
+    const jitter = 0.15 + rand() * 0.7;
+    const slot = ((i + jitter) / tier.count) * bands.length;
+    const bandIndex = Math.floor(slot);
+    const [start, end] = bands[bandIndex];
+    const x = +(start + (end - start) * (slot - bandIndex)).toFixed(2);
+    const mobileX = i < tier.mobileCount
+      ? +(2 + 94 * ((i + jitter) / tier.mobileCount)).toFixed(2)
+      : undefined;
 
     flakes.push({
       shape: index % 5,
       x,
+      mobileX,
       size: Math.round(tier.minSize + rand() * (tier.maxSize - tier.minSize)),
       opacity: +(tier.minOpacity + rand() * (tier.maxOpacity - tier.minOpacity)).toFixed(2),
       duration,
@@ -75,9 +92,7 @@ for (const tier of TIERS) {
       spinDuration: +(10 + rand() * 14).toFixed(2),
       spinReverse: index % 2 === 1,
       tone: index % 2 === 0 ? 'a' : 'b',
-      mobileTrim: index >= 22,
     });
-    index++;
   }
 }
 
@@ -177,7 +192,10 @@ const arms = [0, 60, 120, 180, 240, 300];
 <div
   id="snow-layer"
   aria-hidden="true"
-  class="pointer-events-none fixed inset-0 z-[1] overflow-hidden select-none transition-opacity duration-300"
+  class:list={[
+    'pointer-events-none fixed inset-0 z-[1] overflow-hidden select-none transition-opacity duration-300',
+    subtle && 'snow-subtle',
+  ]}
 >
   {
     flakes.map((flake) => (
@@ -185,9 +203,20 @@ const arms = [0, 60, 120, 180, 240, 300];
         class:list={[
           'snow-drop',
           flake.tone === 'a' ? 'sf-tone-a' : 'sf-tone-b',
-          flake.mobileTrim && 'sf-mobile-trim',
+          flake.mobileX === undefined && 'sf-mobile-trim',
         ]}
-        style={`--sf-x:${flake.x}%;--sf-dur:${flake.duration}s;--sf-delay:${flake.delay}s;--sf-sway:${flake.sway}px;--sf-sway-dur:${flake.swayDuration}s;--sf-sway-delay:${flake.swayDelay}s;--sf-spin-dur:${flake.spinDuration}s;--sf-spin-dir:${flake.spinReverse ? 'reverse' : 'normal'};opacity:${flake.opacity};`}
+        style={{
+          '--sf-x': `${flake.x}%`,
+          '--sf-mobile-x': `${flake.mobileX ?? flake.x}%`,
+          '--sf-dur': `${flake.duration}s`,
+          '--sf-delay': `${flake.delay}s`,
+          '--sf-sway': `${flake.sway}px`,
+          '--sf-sway-dur': `${flake.swayDuration}s`,
+          '--sf-sway-delay': `${flake.swayDelay}s`,
+          '--sf-spin-dur': `${flake.spinDuration}s`,
+          '--sf-spin-dir': flake.spinReverse ? 'reverse' : 'normal',
+          '--sf-opacity': flake.opacity,
+        }}
       >
         <div class="snow-sway">
           <svg
@@ -209,7 +238,13 @@ const arms = [0, 60, 120, 180, 240, 300];
   #snow-layer {
     --snow-a: rgba(84, 130, 182, 0.9);
     --snow-b: rgba(62, 108, 162, 0.84);
+    --snow-intensity: 1;
+    --snow-sway-scale: 1;
     contain: strict;
+  }
+
+  #snow-layer.snow-subtle {
+    --snow-intensity: 0.45;
   }
 
   :global(html.dark) #snow-layer {
@@ -229,6 +264,7 @@ const arms = [0, 60, 120, 180, 240, 300];
     position: fixed;
     top: 0;
     left: var(--sf-x);
+    opacity: calc(var(--sf-opacity) * var(--snow-intensity));
     will-change: transform;
     animation: sf-fall var(--sf-dur) linear var(--sf-delay) infinite;
   }
@@ -251,6 +287,14 @@ const arms = [0, 60, 120, 180, 240, 300];
   }
 
   @media (max-width: 640px) {
+    #snow-layer {
+      --snow-sway-scale: 0.6;
+    }
+
+    .snow-drop {
+      left: var(--sf-mobile-x);
+    }
+
     .sf-mobile-trim {
       display: none;
     }
@@ -267,10 +311,10 @@ const arms = [0, 60, 120, 180, 240, 300];
 
   @keyframes sf-sway {
     from {
-      transform: translate3d(calc(var(--sf-sway) * -0.5), 0, 0);
+      transform: translate3d(calc(var(--sf-sway) * var(--snow-sway-scale) * -0.5), 0, 0);
     }
     to {
-      transform: translate3d(calc(var(--sf-sway) * 0.5), 0, 0);
+      transform: translate3d(calc(var(--sf-sway) * var(--snow-sway-scale) * 0.5), 0, 0);
     }
   }
 
