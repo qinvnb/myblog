@@ -1,6 +1,7 @@
 <canvas
   id="snow-canvas"
   aria-hidden="true"
+  style="contain: strict; transform: translateZ(0);"
   class="pointer-events-none fixed inset-0 z-0 h-full w-full transition-opacity duration-500"
 ></canvas>
 
@@ -9,17 +10,19 @@
     const canvas = document.getElementById('snow-canvas') as HTMLCanvasElement | null;
     if (!canvas) return;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     type ShapeKind = 0 | 1 | 2 | 3 | 4;
+    type SizeTier = 0 | 1 | 2 | 3;
 
     interface Flake {
       x: number;
       y: number;
       size: number;
+      half: number;
       speedY: number;
       speedX: number;
       swayAmp: number;
@@ -27,21 +30,24 @@
       phase: number;
       angle: number;
       spinSpeed: number;
-      alpha: number;
       tintIndex: 0 | 1;
       shape: ShapeKind;
-      layer: 0 | 1 | 2;
+      tier: SizeTier;
     }
 
-    const SPRITE_PX = 64;
-    const HALF = SPRITE_PX / 2;
+    const SPRITE_PX = 96;
+    const HALF_SPRITE = SPRITE_PX / 2;
+    const MAX_CANVAS_PIXELS = 1920 * 1080;
+    const FRAME_MS = 27; // ~36 FPS: smooth drift with lower GPU compositing cost
+    const DARK_TIER_ALPHAS = [0.36, 0.54, 0.7, 0.84] as const;
+    const LIGHT_TIER_ALPHAS = [0.28, 0.42, 0.56, 0.68] as const;
 
     let width = 0;
     let height = 0;
     let dpr = 1;
     let flakes: Flake[] = [];
     let rafId = 0;
-    let lastTime = 0;
+    let lastDrawTime = 0;
     let isDark = document.documentElement.classList.contains('dark');
     let sprites: HTMLCanvasElement[][] = [];
 
@@ -64,7 +70,7 @@
       const c = off.getContext('2d');
       if (!c) return off;
 
-      c.translate(HALF, HALF);
+      c.translate(HALF_SPRITE, HALF_SPRITE);
       c.strokeStyle = color;
       c.fillStyle = color;
       c.lineCap = 'round';
@@ -72,70 +78,70 @@
 
       if (shape === 0) {
         // Classic 6-branch dendrite
-        const r = 24;
-        c.lineWidth = 2.1;
+        const r = 36;
+        c.lineWidth = 3.1;
         for (let i = 0; i < 6; i++) {
           c.save();
           c.rotate((Math.PI / 3) * i);
           c.beginPath();
           c.moveTo(0, 0);
           c.lineTo(0, -r);
-          c.moveTo(0, -r * 0.45);
-          c.lineTo(-r * 0.24, -r * 0.64);
-          c.moveTo(0, -r * 0.45);
-          c.lineTo(r * 0.24, -r * 0.64);
+          c.moveTo(0, -r * 0.44);
+          c.lineTo(-r * 0.25, -r * 0.64);
+          c.moveTo(0, -r * 0.44);
+          c.lineTo(r * 0.25, -r * 0.64);
           c.moveTo(0, -r * 0.72);
-          c.lineTo(-r * 0.16, -r * 0.87);
+          c.lineTo(-r * 0.17, -r * 0.87);
           c.moveTo(0, -r * 0.72);
-          c.lineTo(r * 0.16, -r * 0.87);
+          c.lineTo(r * 0.17, -r * 0.87);
           c.stroke();
           c.restore();
         }
-        drawHexagon(c, 4);
+        drawHexagon(c, 6);
         c.fillStyle = fillSoft;
         c.fill();
-        c.lineWidth = 1.5;
+        c.lineWidth = 2.2;
         c.stroke();
       } else if (shape === 1) {
         // Stellar crystal with inner ring & forked tips
-        const r = 24;
+        const r = 36;
         for (let i = 0; i < 6; i++) {
           c.save();
           c.rotate((Math.PI / 3) * i);
           c.beginPath();
-          c.moveTo(0, -4);
-          c.lineTo(-2.1, -r * 0.62);
+          c.moveTo(0, -6);
+          c.lineTo(-3.2, -r * 0.62);
           c.lineTo(0, -r);
-          c.lineTo(2.1, -r * 0.62);
+          c.lineTo(3.2, -r * 0.62);
           c.closePath();
           c.fill();
 
-          c.lineWidth = 1.7;
+          c.lineWidth = 2.5;
           c.beginPath();
           c.moveTo(0, -r * 0.64);
-          c.lineTo(-4.8, -r * 0.84);
+          c.lineTo(-7.2, -r * 0.84);
           c.moveTo(0, -r * 0.64);
-          c.lineTo(4.8, -r * 0.84);
+          c.lineTo(7.2, -r * 0.84);
           c.stroke();
           c.restore();
         }
         drawHexagon(c, r * 0.36);
-        c.lineWidth = 1.6;
+        c.lineWidth = 2.4;
         c.stroke();
       } else if (shape === 2) {
         // Hexagonal ice plate
-        const r = 21;
+        const r = 31;
         drawHexagon(c, r);
         c.fillStyle = fillSoft;
         c.fill();
-        c.lineWidth = 2;
+        c.lineWidth = 3;
         c.stroke();
 
         drawHexagon(c, r * 0.56);
-        c.lineWidth = 1.4;
+        c.lineWidth = 2.1;
         c.stroke();
 
-        c.lineWidth = 1.4;
+        c.lineWidth = 2.1;
         for (let i = 0; i < 6; i++) {
           const a = (Math.PI / 3) * i - Math.PI / 2;
           c.beginPath();
@@ -145,8 +151,8 @@
         }
       } else if (shape === 3) {
         // Crystalline 6-point sparkle star
-        const outer = 24;
-        const inner = 6.2;
+        const outer = 36;
+        const inner = 9.5;
         c.beginPath();
         for (let i = 0; i < 12; i++) {
           const a = (Math.PI / 6) * i - Math.PI / 2;
@@ -159,22 +165,22 @@
         c.closePath();
         c.fillStyle = fillSoft;
         c.fill();
-        c.lineWidth = 1.7;
+        c.lineWidth = 2.5;
         c.stroke();
 
         c.beginPath();
-        c.arc(0, 0, 3.2, 0, Math.PI * 2);
+        c.arc(0, 0, 4.8, 0, Math.PI * 2);
         c.fillStyle = color;
         c.fill();
       } else {
         // Soft distant powder flake
-        const grad = c.createRadialGradient(0, 0, 1, 0, 0, 18);
+        const grad = c.createRadialGradient(0, 0, 2, 0, 0, 28);
         grad.addColorStop(0, color);
         grad.addColorStop(0.55, fillSoft);
         grad.addColorStop(1, 'rgba(0,0,0,0)');
         c.fillStyle = grad;
         c.beginPath();
-        c.arc(0, 0, 18, 0, Math.PI * 2);
+        c.arc(0, 0, 28, 0, Math.PI * 2);
         c.fill();
       }
 
@@ -184,12 +190,12 @@
     const rebuildSprites = () => {
       const palette = isDark
         ? [
-            { color: 'rgba(226, 232, 240, 0.95)', soft: 'rgba(226, 232, 240, 0.28)' },
-            { color: 'rgba(186, 230, 253, 0.95)', soft: 'rgba(147, 197, 253, 0.30)' },
+            { color: 'rgba(226, 232, 240, 0.96)', soft: 'rgba(226, 232, 240, 0.28)' },
+            { color: 'rgba(186, 230, 253, 0.96)', soft: 'rgba(147, 197, 253, 0.30)' },
           ]
         : [
-            { color: 'rgba(100, 116, 139, 0.85)', soft: 'rgba(148, 163, 184, 0.25)' },
-            { color: 'rgba(59, 130, 246, 0.75)', soft: 'rgba(96, 165, 250, 0.24)' },
+            { color: 'rgba(100, 116, 139, 0.88)', soft: 'rgba(148, 163, 184, 0.26)' },
+            { color: 'rgba(59, 130, 246, 0.78)', soft: 'rgba(96, 165, 250, 0.24)' },
           ];
 
       sprites = palette.map(({ color, soft }) => [
@@ -208,131 +214,163 @@
       return !reducedMotionQuery.matches;
     };
 
-    const pickShape = (layer: 0 | 1 | 2): ShapeKind => {
+    const pickTier = (): SizeTier => {
       const r = Math.random();
-      if (layer === 0) {
-        if (r < 0.35) return 4;
-        if (r < 0.55) return 2;
-        if (r < 0.78) return 3;
-        return 0;
+      if (r < 0.35) return 0; // Tiny distant
+      if (r < 0.65) return 1; // Small crystal
+      if (r < 0.88) return 2; // Medium crystal
+      return 3; // Large foreground hero flake
+    };
+
+    const pickShape = (tier: SizeTier): ShapeKind => {
+      const r = Math.random();
+      if (tier === 0) {
+        if (r < 0.45) return 4;
+        if (r < 0.72) return 3;
+        return 2;
       }
-      if (r < 0.3) return 0;
-      if (r < 0.58) return 1;
-      if (r < 0.8) return 2;
-      if (r < 0.95) return 3;
-      return 4;
+      if (tier === 1) {
+        if (r < 0.28) return 0;
+        if (r < 0.56) return 1;
+        if (r < 0.8) return 2;
+        return 3;
+      }
+      if (tier === 2) {
+        if (r < 0.36) return 0;
+        if (r < 0.68) return 1;
+        if (r < 0.88) return 2;
+        return 3;
+      }
+      // Tier 3 large hero flakes: intricate dendrites & stellar crystals
+      return r < 0.55 ? 0 : 1;
     };
 
     const createFlake = (randomY: boolean): Flake => {
-      const rand = Math.random();
-      const layer: 0 | 1 | 2 = rand < 0.38 ? 0 : rand < 0.78 ? 1 : 2;
-      const shape = pickShape(layer);
+      const tier = pickTier();
+      const shape = pickShape(tier);
 
-      const baseSize =
-        shape === 4
-          ? layer === 0
-            ? 5 + Math.random() * 3
-            : 7 + Math.random() * 4
-          : layer === 0
-            ? 8 + Math.random() * 4
-            : layer === 1
-              ? 12 + Math.random() * 5
-              : 16 + Math.random() * 7;
-
-      const speedY =
-        layer === 0
-          ? 16 + Math.random() * 14
-          : layer === 1
-            ? 26 + Math.random() * 16
-            : 38 + Math.random() * 20;
+      let size: number;
+      let speedY: number;
+      if (tier === 0) {
+        size = 5 + Math.random() * 3; // 5–8px
+        speedY = 14 + Math.random() * 8;
+      } else if (tier === 1) {
+        size = 10 + Math.random() * 5; // 10–15px
+        speedY = 22 + Math.random() * 10;
+      } else if (tier === 2) {
+        size = 18 + Math.random() * 7; // 18–25px
+        speedY = 30 + Math.random() * 12;
+      } else {
+        size = 28 + Math.random() * 10; // 28–38px
+        speedY = 38 + Math.random() * 14;
+      }
 
       return {
         x: Math.random() * width,
-        y: randomY ? Math.random() * height : -20 - Math.random() * 24,
-        size: baseSize,
+        y: randomY ? Math.random() * height : -24 - Math.random() * 32,
+        size,
+        half: size / 2,
         speedY,
         speedX: (Math.random() - 0.35) * 9,
-        swayAmp: 8 + layer * 6 + Math.random() * 8,
-        swayFreq: 0.35 + Math.random() * 0.6,
+        swayAmp: 7 + tier * 5 + Math.random() * 6,
+        swayFreq: 0.32 + Math.random() * 0.5,
         phase: Math.random() * Math.PI * 2,
         angle: Math.random() * Math.PI * 2,
-        spinSpeed: (Math.random() - 0.5) * (shape === 4 ? 0.2 : 0.75),
-        alpha:
-          layer === 0
-            ? 0.32 + Math.random() * 0.22
-            : layer === 1
-              ? 0.48 + Math.random() * 0.24
-              : 0.65 + Math.random() * 0.25,
+        spinSpeed: tier === 0 ? 0 : (Math.random() - 0.5) * 0.68,
         tintIndex: Math.random() < 0.38 ? 1 : 0,
         shape,
-        layer,
+        tier,
       };
     };
 
     const targetCount = () => {
-      if (width < 640) return 32;
-      if (width < 1024) return 46;
-      return 60;
+      if (width < 640) return 22;
+      if (width < 1024) return 32;
+      return 42;
+    };
+
+    const sortFlakesByTier = () => {
+      flakes.sort((a, b) => a.tier - b.tier);
     };
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const area = Math.max(1, width * height);
+      const maxDprForBudget = Math.sqrt(MAX_CANVAS_PIXELS / area);
+      dpr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, 1.25, maxDprForBudget));
+
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const count = targetCount();
       if (flakes.length === 0) {
         flakes = Array.from({ length: count }, () => createFlake(true));
+        sortFlakesByTier();
       } else if (flakes.length < count) {
         while (flakes.length < count) flakes.push(createFlake(true));
+        sortFlakesByTier();
       } else if (flakes.length > count) {
         flakes.length = count;
       }
     };
 
     const drawFrame = (now: number) => {
-      if (!lastTime) lastTime = now;
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-      const t = now / 1000;
+      rafId = requestAnimationFrame(drawFrame);
 
-      ctx.clearRect(0, 0, width, height);
+      if (lastDrawTime && now - lastDrawTime < FRAME_MS) return;
+      const dt = lastDrawTime ? Math.min((now - lastDrawTime) / 1000, 0.06) : 0.016;
+      lastDrawTime = now;
+      const t = now * 0.001;
 
-      for (const f of flakes) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const alphas = isDark ? DARK_TIER_ALPHAS : LIGHT_TIER_ALPHAS;
+      let currentTier = -1;
+      let identitySet = false;
+
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
         f.y += f.speedY * dt;
         f.x += (f.speedX + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * dt;
-        f.angle += f.spinSpeed * dt;
 
-        if (f.y > height + 24) {
-          f.y = -20;
+        if (f.y > height + 26) {
+          f.y = -24;
           f.x = Math.random() * width;
         }
-        if (f.x > width + 24) f.x = -20;
-        else if (f.x < -24) f.x = width + 20;
+        if (f.x > width + 26) f.x = -24;
+        else if (f.x < -26) f.x = width + 24;
 
         const sprite = sprites[f.tintIndex]?.[f.shape];
         if (!sprite) continue;
 
-        ctx.save();
-        ctx.globalAlpha = isDark ? f.alpha : f.alpha * 0.72;
-        ctx.translate(f.x, f.y);
-        if (f.shape !== 4) ctx.rotate(f.angle);
-        const half = f.size / 2;
-        ctx.drawImage(sprite, -half, -half, f.size, f.size);
-        ctx.restore();
-      }
+        if (f.tier !== currentTier) {
+          currentTier = f.tier;
+          ctx.globalAlpha = alphas[f.tier];
+        }
 
-      ctx.globalAlpha = 1;
-      rafId = requestAnimationFrame(drawFrame);
+        if (f.tier === 0) {
+          if (!identitySet) {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            identitySet = true;
+          }
+          ctx.drawImage(sprite, f.x - f.half, f.y - f.half, f.size, f.size);
+        } else {
+          identitySet = false;
+          f.angle += f.spinSpeed * dt;
+          const cos = Math.cos(f.angle) * dpr;
+          const sin = Math.sin(f.angle) * dpr;
+          ctx.setTransform(cos, sin, -sin, cos, f.x * dpr, f.y * dpr);
+          ctx.drawImage(sprite, -f.half, -f.half, f.size, f.size);
+        }
+      }
     };
 
     const start = () => {
       if (rafId || document.hidden || !isEnabled()) return;
       canvas.classList.remove('opacity-0');
-      lastTime = 0;
+      lastDrawTime = 0;
       rafId = requestAnimationFrame(drawFrame);
     };
 
@@ -343,7 +381,8 @@
       }
       if (hide) {
         canvas.classList.add('opacity-0');
-        ctx.clearRect(0, 0, width, height);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     };
 
@@ -359,7 +398,16 @@
     resize();
     syncState();
 
-    window.addEventListener('resize', resize, { passive: true });
+    let resizeTimer = 0;
+    window.addEventListener(
+      'resize',
+      () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(resize, 120);
+      },
+      { passive: true },
+    );
+
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) stop(false);
       else syncState();
