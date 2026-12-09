@@ -1,1 +1,21 @@
-{"background_color":"#ffffff","categories":["blog","technology","education"],"description":"A personal blog site sharing AI technology and photography.","dir":"ltr","display":"standalone","icons":[{"sizes":"any","src":"/favicon.svg","type":"image/svg+xml"}],"lang":"zh-CN","name":"QINVNB","orientation":"portrait-primary","scope":"/","short_name":"QINVNB","start_url":"/","theme_color":"#09090b"}
+{
+  "name": "QINVNB",
+  "short_name": "QINVNB",
+  "description": "Personal brand, projects, photography, and technical notes by QINVNB.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/images/avatar.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}
