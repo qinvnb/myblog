@@ -1,431 +1,322 @@
-<canvas
-  id="snow-canvas"
+---
+interface Flake {
+  shape: number;
+  x: number;
+  size: number;
+  opacity: number;
+  duration: number;
+  delay: number;
+  sway: number;
+  swayDuration: number;
+  swayDelay: number;
+  spinDuration: number;
+  spinReverse: boolean;
+  tone: 'a' | 'b';
+  mobileTrim: boolean;
+}
+
+// Deterministic PRNG so SSR output stays reproducible across builds
+function createRng(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+const rand = createRng(20261209);
+
+interface TierSpec {
+  count: number;
+  minSize: number;
+  maxSize: number;
+  minDur: number;
+  maxDur: number;
+  minOpacity: number;
+  maxOpacity: number;
+  minSway: number;
+  maxSway: number;
+}
+
+const TIERS: TierSpec[] = [
+  // Micro background crystals
+  { count: 12, minSize: 6, maxSize: 9, minDur: 20, maxDur: 27, minOpacity: 0.42, maxOpacity: 0.6, minSway: 12, maxSway: 22 },
+  // Small drifting crystals
+  { count: 12, minSize: 11, maxSize: 16, minDur: 15, maxDur: 21, minOpacity: 0.56, maxOpacity: 0.74, minSway: 18, maxSway: 32 },
+  // Medium crisp crystals
+  { count: 9, minSize: 19, maxSize: 26, minDur: 11, maxDur: 16, minOpacity: 0.68, maxOpacity: 0.85, minSway: 24, maxSway: 42 },
+  // Prominent hero foreground crystals
+  { count: 5, minSize: 30, maxSize: 40, minDur: 8.5, maxDur: 12, minOpacity: 0.74, maxOpacity: 0.9, minSway: 30, maxSway: 52 },
+];
+
+const flakes: Flake[] = [];
+let index = 0;
+
+for (const tier of TIERS) {
+  for (let i = 0; i < tier.count; i++) {
+    const duration = +(tier.minDur + rand() * (tier.maxDur - tier.minDur)).toFixed(2);
+    const delay = +(-rand() * duration).toFixed(2);
+    const swayDuration = +(3.4 + rand() * 3.2).toFixed(2);
+    const swayDelay = +(-rand() * swayDuration).toFixed(2);
+    // Spread horizontal slots evenly while adding jitter so there are no vertical stripes
+    const slot = (index + 0.15 + rand() * 0.7) / 38;
+    const x = +(slot * 98 + 1).toFixed(2);
+
+    flakes.push({
+      shape: index % 5,
+      x,
+      size: Math.round(tier.minSize + rand() * (tier.maxSize - tier.minSize)),
+      opacity: +(tier.minOpacity + rand() * (tier.maxOpacity - tier.minOpacity)).toFixed(2),
+      duration,
+      delay,
+      sway: Math.round(tier.minSway + rand() * (tier.maxSway - tier.minSway)),
+      swayDuration,
+      swayDelay,
+      spinDuration: +(10 + rand() * 14).toFixed(2),
+      spinReverse: index % 2 === 1,
+      tone: index % 2 === 0 ? 'a' : 'b',
+      mobileTrim: index >= 22,
+    });
+    index++;
+  }
+}
+
+const arms = [0, 60, 120, 180, 240, 300];
+---
+
+<svg
+  width="0"
+  height="0"
   aria-hidden="true"
-  style="contain: strict; transform: translateZ(0);"
-  class="pointer-events-none fixed inset-0 z-0 h-full w-full transition-opacity duration-500"
-></canvas>
+  focusable="false"
+  class="pointer-events-none fixed h-0 w-0 overflow-hidden opacity-0"
+>
+  <defs>
+    <!-- #sf-0: Classic 6-branch stellar dendrite -->
+    <symbol id="sf-0" viewBox="0 0 64 64">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+        {
+          arms.map((deg) => (
+            <g transform={`rotate(${deg} 32 32)`}>
+              <line x1="32" y1="32" x2="32" y2="6" />
+              <polyline points="25,15 32,21 39,15" />
+              <polyline points="27,10 32,14 37,10" />
+            </g>
+          ))
+        }
+        <polygon points="32,26 37.2,29 37.2,35 32,38 26.8,35 26.8,29" fill="currentColor" fill-opacity="0.22" />
+      </g>
+    </symbol>
 
-<script>
-  (() => {
-    const canvas = document.getElementById('snow-canvas') as HTMLCanvasElement | null;
-    if (!canvas) return;
+    <!-- #sf-1: Broad fern-like dendrite with dual chevron tiers -->
+    <symbol id="sf-1" viewBox="0 0 64 64">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">
+        {
+          arms.map((deg) => (
+            <g transform={`rotate(${deg} 32 32)`}>
+              <line x1="32" y1="32" x2="32" y2="5" />
+              <polyline points="23.5,19 32,25 40.5,19" />
+              <polyline points="25.5,12.5 32,17.5 38.5,12.5" />
+              <polygon points="32,4 34.8,8.5 32,11 29.2,8.5" fill="currentColor" fill-opacity="0.7" stroke="none" />
+            </g>
+          ))
+        }
+        <circle cx="32" cy="32" r="3.6" fill="currentColor" fill-opacity="0.35" />
+      </g>
+    </symbol>
 
-    const ctx = canvas.getContext('2d', { alpha: true });
-    if (!ctx) return;
+    <!-- #sf-2: Faceted geometric sector-plate crystal -->
+    <symbol id="sf-2" viewBox="0 0 64 64">
+      <g fill="currentColor" fill-opacity="0.26" stroke="currentColor" stroke-linejoin="round" stroke-width="2.2">
+        {
+          arms.map((deg) => (
+            <g transform={`rotate(${deg} 32 32)`}>
+              <polygon points="32,6 37.5,15 34.5,24 29.5,24 26.5,15" />
+            </g>
+          ))
+        }
+        <polygon points="32,21 41.5,26.5 41.5,37.5 32,43 22.5,37.5 22.5,26.5" fill-opacity="0.34" />
+        <polygon points="32,27 36.3,29.5 36.3,34.5 32,37 27.7,34.5 27.7,29.5" fill-opacity="0.8" stroke="none" />
+      </g>
+    </symbol>
 
-    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    <!-- #sf-3: Delicate 12-point needle & star crystal -->
+    <symbol id="sf-3" viewBox="0 0 64 64">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+        {
+          arms.map((deg) => (
+            <g transform={`rotate(${deg} 32 32)`}>
+              <line x1="32" y1="32" x2="32" y2="5.5" />
+              <polyline points="27.5,11.5 32,15.5 36.5,11.5" />
+              <line x1="32" y1="32" x2="32" y2="15" transform="rotate(30 32 32)" stroke-width="1.6" />
+            </g>
+          ))
+        }
+        <circle cx="32" cy="32" r="4.2" fill="currentColor" fill-opacity="0.45" />
+      </g>
+    </symbol>
 
-    type ShapeKind = 0 | 1 | 2 | 3 | 4;
-    type SizeTier = 0 | 1 | 2 | 3;
+    <!-- #sf-4: Crisp faceted ice prism rosette -->
+    <symbol id="sf-4" viewBox="0 0 64 64">
+      <g fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8">
+        {
+          arms.map((deg) => (
+            <g transform={`rotate(${deg} 32 32)`}>
+              <polygon points="32,7 35.8,19 32,25 28.2,19" fill-opacity="0.45" />
+              <circle cx="32" cy="11" r="1.8" fill-opacity="0.9" stroke="none" />
+            </g>
+          ))
+        }
+        <polygon points="32,23 39.8,27.5 39.8,36.5 32,41 24.2,36.5 24.2,27.5" fill-opacity="0.28" />
+        <circle cx="32" cy="32" r="3.4" fill-opacity="0.9" stroke="none" />
+      </g>
+    </symbol>
+  </defs>
+</svg>
 
-    interface Flake {
-      x: number;
-      y: number;
-      size: number;
-      half: number;
-      speedY: number;
-      speedX: number;
-      swayAmp: number;
-      swayFreq: number;
-      phase: number;
-      angle: number;
-      spinSpeed: number;
-      tintIndex: 0 | 1;
-      shape: ShapeKind;
-      tier: SizeTier;
+<div
+  id="snow-layer"
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-0 z-[1] overflow-hidden select-none transition-opacity duration-300"
+>
+  {
+    flakes.map((flake) => (
+      <div
+        class:list={[
+          'snow-drop',
+          flake.tone === 'a' ? 'sf-tone-a' : 'sf-tone-b',
+          flake.mobileTrim && 'sf-mobile-trim',
+        ]}
+        style={`--sf-x:${flake.x}%;--sf-dur:${flake.duration}s;--sf-delay:${flake.delay}s;--sf-sway:${flake.sway}px;--sf-sway-dur:${flake.swayDuration}s;--sf-sway-delay:${flake.swayDelay}s;--sf-spin-dur:${flake.spinDuration}s;--sf-spin-dir:${flake.spinReverse ? 'reverse' : 'normal'};opacity:${flake.opacity};`}
+      >
+        <div class="snow-sway">
+          <svg
+            width={flake.size}
+            height={flake.size}
+            viewBox="0 0 64 64"
+            class="snow-spin block overflow-visible"
+            aria-hidden="true"
+          >
+            <use href={`#sf-${flake.shape}`} />
+          </svg>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  #snow-layer {
+    --snow-a: rgba(84, 130, 182, 0.9);
+    --snow-b: rgba(62, 108, 162, 0.84);
+    contain: strict;
+  }
+
+  :global(html.dark) #snow-layer {
+    --snow-a: rgba(240, 247, 255, 0.95);
+    --snow-b: rgba(182, 218, 255, 0.88);
+  }
+
+  .sf-tone-a {
+    color: var(--snow-a);
+  }
+
+  .sf-tone-b {
+    color: var(--snow-b);
+  }
+
+  .snow-drop {
+    position: fixed;
+    top: 0;
+    left: var(--sf-x);
+    will-change: transform;
+    animation: sf-fall var(--sf-dur) linear var(--sf-delay) infinite;
+  }
+
+  .snow-sway {
+    will-change: transform;
+    animation: sf-sway var(--sf-sway-dur) ease-in-out var(--sf-sway-delay) infinite alternate;
+  }
+
+  .snow-spin {
+    will-change: transform;
+    transform-origin: center center;
+    animation: sf-spin var(--sf-spin-dur) linear infinite var(--sf-spin-dir);
+  }
+
+  #snow-layer.snow-off .snow-drop,
+  #snow-layer.snow-off .snow-sway,
+  #snow-layer.snow-off .snow-spin {
+    animation-play-state: paused;
+  }
+
+  @media (max-width: 640px) {
+    .sf-mobile-trim {
+      display: none;
     }
+  }
 
-    const SPRITE_PX = 96;
-    const HALF_SPRITE = SPRITE_PX / 2;
-    const MAX_CANVAS_PIXELS = 1920 * 1080;
-    const FRAME_MS = 27; // ~36 FPS: smooth drift with lower GPU compositing cost
-    const DARK_TIER_ALPHAS = [0.36, 0.54, 0.7, 0.84] as const;
-    const LIGHT_TIER_ALPHAS = [0.28, 0.42, 0.56, 0.68] as const;
+  @keyframes sf-fall {
+    from {
+      transform: translate3d(0, -64px, 0);
+    }
+    to {
+      transform: translate3d(0, calc(100vh + 64px), 0);
+    }
+  }
 
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
-    let flakes: Flake[] = [];
-    let rafId = 0;
-    let lastDrawTime = 0;
-    let isDark = document.documentElement.classList.contains('dark');
-    let sprites: HTMLCanvasElement[][] = [];
+  @keyframes sf-sway {
+    from {
+      transform: translate3d(calc(var(--sf-sway) * -0.5), 0, 0);
+    }
+    to {
+      transform: translate3d(calc(var(--sf-sway) * 0.5), 0, 0);
+    }
+  }
 
-    const drawHexagon = (c: CanvasRenderingContext2D, r: number) => {
-      c.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const a = (Math.PI / 3) * i - Math.PI / 2;
-        const px = Math.cos(a) * r;
-        const py = Math.sin(a) * r;
-        if (i === 0) c.moveTo(px, py);
-        else c.lineTo(px, py);
-      }
-      c.closePath();
-    };
+  @keyframes sf-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
 
-    const makeSprite = (shape: ShapeKind, color: string, fillSoft: string): HTMLCanvasElement => {
-      const off = document.createElement('canvas');
-      off.width = SPRITE_PX;
-      off.height = SPRITE_PX;
-      const c = off.getContext('2d');
-      if (!c) return off;
+<script is:inline>
+  (() => {
+    const STORAGE_KEY = 'snow-enabled';
+    const layer = document.getElementById('snow-layer');
+    if (!layer) return;
 
-      c.translate(HALF_SPRITE, HALF_SPRITE);
-      c.strokeStyle = color;
-      c.fillStyle = color;
-      c.lineCap = 'round';
-      c.lineJoin = 'round';
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-      if (shape === 0) {
-        // Classic 6-branch dendrite
-        const r = 36;
-        c.lineWidth = 3.1;
-        for (let i = 0; i < 6; i++) {
-          c.save();
-          c.rotate((Math.PI / 3) * i);
-          c.beginPath();
-          c.moveTo(0, 0);
-          c.lineTo(0, -r);
-          c.moveTo(0, -r * 0.44);
-          c.lineTo(-r * 0.25, -r * 0.64);
-          c.moveTo(0, -r * 0.44);
-          c.lineTo(r * 0.25, -r * 0.64);
-          c.moveTo(0, -r * 0.72);
-          c.lineTo(-r * 0.17, -r * 0.87);
-          c.moveTo(0, -r * 0.72);
-          c.lineTo(r * 0.17, -r * 0.87);
-          c.stroke();
-          c.restore();
-        }
-        drawHexagon(c, 6);
-        c.fillStyle = fillSoft;
-        c.fill();
-        c.lineWidth = 2.2;
-        c.stroke();
-      } else if (shape === 1) {
-        // Stellar crystal with inner ring & forked tips
-        const r = 36;
-        for (let i = 0; i < 6; i++) {
-          c.save();
-          c.rotate((Math.PI / 3) * i);
-          c.beginPath();
-          c.moveTo(0, -6);
-          c.lineTo(-3.2, -r * 0.62);
-          c.lineTo(0, -r);
-          c.lineTo(3.2, -r * 0.62);
-          c.closePath();
-          c.fill();
-
-          c.lineWidth = 2.5;
-          c.beginPath();
-          c.moveTo(0, -r * 0.64);
-          c.lineTo(-7.2, -r * 0.84);
-          c.moveTo(0, -r * 0.64);
-          c.lineTo(7.2, -r * 0.84);
-          c.stroke();
-          c.restore();
-        }
-        drawHexagon(c, r * 0.36);
-        c.lineWidth = 2.4;
-        c.stroke();
-      } else if (shape === 2) {
-        // Hexagonal ice plate
-        const r = 31;
-        drawHexagon(c, r);
-        c.fillStyle = fillSoft;
-        c.fill();
-        c.lineWidth = 3;
-        c.stroke();
-
-        drawHexagon(c, r * 0.56);
-        c.lineWidth = 2.1;
-        c.stroke();
-
-        c.lineWidth = 2.1;
-        for (let i = 0; i < 6; i++) {
-          const a = (Math.PI / 3) * i - Math.PI / 2;
-          c.beginPath();
-          c.moveTo(0, 0);
-          c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-          c.stroke();
-        }
-      } else if (shape === 3) {
-        // Crystalline 6-point sparkle star
-        const outer = 36;
-        const inner = 9.5;
-        c.beginPath();
-        for (let i = 0; i < 12; i++) {
-          const a = (Math.PI / 6) * i - Math.PI / 2;
-          const rad = i % 2 === 0 ? outer : inner;
-          const px = Math.cos(a) * rad;
-          const py = Math.sin(a) * rad;
-          if (i === 0) c.moveTo(px, py);
-          else c.lineTo(px, py);
-        }
-        c.closePath();
-        c.fillStyle = fillSoft;
-        c.fill();
-        c.lineWidth = 2.5;
-        c.stroke();
-
-        c.beginPath();
-        c.arc(0, 0, 4.8, 0, Math.PI * 2);
-        c.fillStyle = color;
-        c.fill();
-      } else {
-        // Soft distant powder flake
-        const grad = c.createRadialGradient(0, 0, 2, 0, 0, 28);
-        grad.addColorStop(0, color);
-        grad.addColorStop(0.55, fillSoft);
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        c.fillStyle = grad;
-        c.beginPath();
-        c.arc(0, 0, 28, 0, Math.PI * 2);
-        c.fill();
-      }
-
-      return off;
-    };
-
-    const rebuildSprites = () => {
-      const palette = isDark
-        ? [
-            { color: 'rgba(226, 232, 240, 0.96)', soft: 'rgba(226, 232, 240, 0.28)' },
-            { color: 'rgba(186, 230, 253, 0.96)', soft: 'rgba(147, 197, 253, 0.30)' },
-          ]
-        : [
-            { color: 'rgba(100, 116, 139, 0.88)', soft: 'rgba(148, 163, 184, 0.26)' },
-            { color: 'rgba(59, 130, 246, 0.78)', soft: 'rgba(96, 165, 250, 0.24)' },
-          ];
-
-      sprites = palette.map(({ color, soft }) => [
-        makeSprite(0, color, soft),
-        makeSprite(1, color, soft),
-        makeSprite(2, color, soft),
-        makeSprite(3, color, soft),
-        makeSprite(4, color, soft),
-      ]);
-    };
-
-    const isEnabled = (): boolean => {
-      const saved = localStorage.getItem('snow-enabled');
+    const isEnabled = () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
       if (saved === 'off') return false;
       if (saved === 'on') return true;
-      return !reducedMotionQuery.matches;
+      return !motionQuery.matches;
     };
 
-    const pickTier = (): SizeTier => {
-      const r = Math.random();
-      if (r < 0.35) return 0; // Tiny distant
-      if (r < 0.65) return 1; // Small crystal
-      if (r < 0.88) return 2; // Medium crystal
-      return 3; // Large foreground hero flake
+    const applyState = () => {
+      const active = isEnabled();
+      layer.classList.toggle('snow-off', !active);
+      layer.classList.toggle('opacity-0', !active);
     };
 
-    const pickShape = (tier: SizeTier): ShapeKind => {
-      const r = Math.random();
-      if (tier === 0) {
-        if (r < 0.45) return 4;
-        if (r < 0.72) return 3;
-        return 2;
-      }
-      if (tier === 1) {
-        if (r < 0.28) return 0;
-        if (r < 0.56) return 1;
-        if (r < 0.8) return 2;
-        return 3;
-      }
-      if (tier === 2) {
-        if (r < 0.36) return 0;
-        if (r < 0.68) return 1;
-        if (r < 0.88) return 2;
-        return 3;
-      }
-      // Tier 3 large hero flakes: intricate dendrites & stellar crystals
-      return r < 0.55 ? 0 : 1;
-    };
-
-    const createFlake = (randomY: boolean): Flake => {
-      const tier = pickTier();
-      const shape = pickShape(tier);
-
-      let size: number;
-      let speedY: number;
-      if (tier === 0) {
-        size = 5 + Math.random() * 3; // 5–8px
-        speedY = 14 + Math.random() * 8;
-      } else if (tier === 1) {
-        size = 10 + Math.random() * 5; // 10–15px
-        speedY = 22 + Math.random() * 10;
-      } else if (tier === 2) {
-        size = 18 + Math.random() * 7; // 18–25px
-        speedY = 30 + Math.random() * 12;
-      } else {
-        size = 28 + Math.random() * 10; // 28–38px
-        speedY = 38 + Math.random() * 14;
-      }
-
-      return {
-        x: Math.random() * width,
-        y: randomY ? Math.random() * height : -24 - Math.random() * 32,
-        size,
-        half: size / 2,
-        speedY,
-        speedX: (Math.random() - 0.35) * 9,
-        swayAmp: 7 + tier * 5 + Math.random() * 6,
-        swayFreq: 0.32 + Math.random() * 0.5,
-        phase: Math.random() * Math.PI * 2,
-        angle: Math.random() * Math.PI * 2,
-        spinSpeed: tier === 0 ? 0 : (Math.random() - 0.5) * 0.68,
-        tintIndex: Math.random() < 0.38 ? 1 : 0,
-        shape,
-        tier,
-      };
-    };
-
-    const targetCount = () => {
-      if (width < 640) return 22;
-      if (width < 1024) return 32;
-      return 42;
-    };
-
-    const sortFlakesByTier = () => {
-      flakes.sort((a, b) => a.tier - b.tier);
-    };
-
-    const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      const area = Math.max(1, width * height);
-      const maxDprForBudget = Math.sqrt(MAX_CANVAS_PIXELS / area);
-      dpr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, 1.25, maxDprForBudget));
-
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-
-      const count = targetCount();
-      if (flakes.length === 0) {
-        flakes = Array.from({ length: count }, () => createFlake(true));
-        sortFlakesByTier();
-      } else if (flakes.length < count) {
-        while (flakes.length < count) flakes.push(createFlake(true));
-        sortFlakesByTier();
-      } else if (flakes.length > count) {
-        flakes.length = count;
-      }
-    };
-
-    const drawFrame = (now: number) => {
-      rafId = requestAnimationFrame(drawFrame);
-
-      if (lastDrawTime && now - lastDrawTime < FRAME_MS) return;
-      const dt = lastDrawTime ? Math.min((now - lastDrawTime) / 1000, 0.06) : 0.016;
-      lastDrawTime = now;
-      const t = now * 0.001;
-
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const alphas = isDark ? DARK_TIER_ALPHAS : LIGHT_TIER_ALPHAS;
-      let currentTier = -1;
-      let identitySet = false;
-
-      for (let i = 0; i < flakes.length; i++) {
-        const f = flakes[i];
-        f.y += f.speedY * dt;
-        f.x += (f.speedX + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * dt;
-
-        if (f.y > height + 26) {
-          f.y = -24;
-          f.x = Math.random() * width;
-        }
-        if (f.x > width + 26) f.x = -24;
-        else if (f.x < -26) f.x = width + 24;
-
-        const sprite = sprites[f.tintIndex]?.[f.shape];
-        if (!sprite) continue;
-
-        if (f.tier !== currentTier) {
-          currentTier = f.tier;
-          ctx.globalAlpha = alphas[f.tier];
-        }
-
-        if (f.tier === 0) {
-          if (!identitySet) {
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            identitySet = true;
-          }
-          ctx.drawImage(sprite, f.x - f.half, f.y - f.half, f.size, f.size);
-        } else {
-          identitySet = false;
-          f.angle += f.spinSpeed * dt;
-          const cos = Math.cos(f.angle) * dpr;
-          const sin = Math.sin(f.angle) * dpr;
-          ctx.setTransform(cos, sin, -sin, cos, f.x * dpr, f.y * dpr);
-          ctx.drawImage(sprite, -f.half, -f.half, f.size, f.size);
-        }
-      }
-    };
-
-    const start = () => {
-      if (rafId || document.hidden || !isEnabled()) return;
-      canvas.classList.remove('opacity-0');
-      lastDrawTime = 0;
-      rafId = requestAnimationFrame(drawFrame);
-    };
-
-    const stop = (hide = false) => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      if (hide) {
-        canvas.classList.add('opacity-0');
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-    };
-
-    const syncState = () => {
-      if (isEnabled()) {
-        start();
-      } else {
-        stop(true);
-      }
-    };
-
-    rebuildSprites();
-    resize();
-    syncState();
-
-    let resizeTimer = 0;
-    window.addEventListener(
-      'resize',
-      () => {
-        window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(resize, 120);
-      },
-      { passive: true },
-    );
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stop(false);
-      else syncState();
-    });
-
-    window.addEventListener('theme:changed', (e) => {
-      const detail = (e as CustomEvent<{ isDark?: boolean }>).detail;
-      isDark =
-        typeof detail?.isDark === 'boolean'
-          ? detail.isDark
-          : document.documentElement.classList.contains('dark');
-      rebuildSprites();
-    });
+    applyState();
 
     window.addEventListener('snow:toggle', () => {
       const next = !isEnabled();
-      localStorage.setItem('snow-enabled', next ? 'on' : 'off');
-      syncState();
+      localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off');
+      applyState();
+    });
+
+    motionQuery.addEventListener('change', () => {
+      if (!localStorage.getItem(STORAGE_KEY)) {
+        applyState();
+      }
     });
   })();
 </script>
