@@ -146,6 +146,9 @@ export interface UIDictionary {
   language: {
     label: string;
   };
+  snow: {
+    label: string;
+  };
   footer: {
     tagline: string;
     rss: string;
@@ -273,6 +276,9 @@ export const UI: Record<Locale, UIDictionary> = {
     language: {
       label: '切换语言',
     },
+    snow: {
+      label: '切换落雪特效',
+    },
     footer: {
       tagline: '记录总是必要的……',
       rss: 'RSS',
@@ -398,6 +404,9 @@ export const UI: Record<Locale, UIDictionary> = {
     language: {
       label: 'Language',
     },
+    snow: {
+      label: 'Toggle snowfall',
+    },
     footer: {
       tagline: 'Keeping records is always necessary...',
       rss: 'RSS',
@@ -522,6 +531,9 @@ export const UI: Record<Locale, UIDictionary> = {
     },
     language: {
       label: '言語',
+    },
+    snow: {
+      label: '降雪エフェクト切替',
     },
     footer: {
       tagline: '記録を残すのは常に必要です……',

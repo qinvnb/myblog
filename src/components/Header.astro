@@ -191,6 +191,21 @@ function isActive(href: string): boolean {
         </div>
       </div>
 
+      <!-- Snowfall Toggle -->
+      <button
+        type="button"
+        id="snow-toggle"
+        aria-pressed="true"
+        aria-label={ui.snow.label}
+        title={ui.snow.label}
+        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 2v20M4.93 7l14.14 10M19.07 7 4.93 17" stroke-linecap="round" />
+          <path d="m9.5 4.5 2.5 2.5 2.5-2.5M9.5 19.5 12 17l2.5 2.5M4.5 10.5 7 9.5l-1-2.5M19.5 13.5 17 14.5l1 2.5M6 17l1-2.5L4.5 13.5M18 7l-1 2.5 2.5 1" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
       <!-- Mobile Menu Button -->
       <button
         type="button"
@@ -331,5 +346,26 @@ function isActive(href: string): boolean {
     });
 
     syncThemeMenu();
+
+    const snowBtn = document.getElementById('snow-toggle');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isSnowOn = () => {
+      const saved = localStorage.getItem('snow-enabled');
+      if (saved === 'off') return false;
+      if (saved === 'on') return true;
+      return !reducedMotion;
+    };
+    const syncSnowBtn = () => {
+      if (!snowBtn) return;
+      const active = isSnowOn();
+      snowBtn.setAttribute('aria-pressed', String(active));
+      snowBtn.classList.toggle('text-[var(--accent)]', active);
+      snowBtn.classList.toggle('bg-[var(--accent-soft)]', active);
+    };
+    snowBtn?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('snow:toggle'));
+      syncSnowBtn();
+    });
+    syncSnowBtn();
   })();
 </script>
